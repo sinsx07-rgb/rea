@@ -84,7 +84,11 @@ const OfficeStore = (() => {
   }
 
   function save(state) {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      /* private / full storage — keep in-memory only for this page */
+    }
   }
 
   function update(fn) {
@@ -94,12 +98,40 @@ const OfficeStore = (() => {
     return state;
   }
 
+  const DEMO_ROLES = {
+    manager: { username: "manager", name: "Test Arl", role: "Manager" },
+    admin: { username: "admin", name: "Admin Betona", role: "Admin" },
+  };
+
   /** Open a mock Office role — no passwords; not real authentication. */
   function enterAs(username) {
+    const key = String(username || "").trim().toLowerCase();
+    const fallback = DEMO_ROLES[key];
     const state = load();
-    const user = state.users.find((u) => u.username === username);
+    if (!Array.isArray(state.users) || !state.users.length) {
+      state.users = seed().users;
+    }
+    let user = state.users.find((u) => String(u.username).toLowerCase() === key);
+    if (!user && fallback) {
+      user = {
+        id: "u-" + key,
+        username: fallback.username,
+        name: fallback.name.split(" ")[0],
+        surname: fallback.name.split(" ").slice(1).join(" ") || fallback.role,
+        email: key + "@betona.local",
+        role: fallback.role,
+        active: true,
+      };
+      state.users.push(user);
+    }
     if (!user) return null;
-    state.session = { username: user.username, name: `${user.name} ${user.surname}`, role: user.role, at: new Date().toISOString() };
+    state.session = {
+      username: user.username,
+      name: `${user.name} ${user.surname}`.trim(),
+      role: user.role,
+      at: new Date().toISOString(),
+    };
+    if (!Array.isArray(state.logs)) state.logs = [];
     state.logs.unshift({
       id: "l" + Date.now(),
       who: user.username,

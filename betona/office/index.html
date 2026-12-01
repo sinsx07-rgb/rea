@@ -3,33 +3,47 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>Betona Office — Hyrje</title>
-  <link rel="stylesheet" href="css/office.css" />
+  <link rel="stylesheet" href="css/office.css?v=3" />
 </head>
 <body>
   <main class="login-wrap">
     <div class="login-card" id="loginCard">
       <h1>BETONA OFFICE</h1>
       <p>Mock management console — no real accounts or passwords. Pick a demo role to explore the UI.</p>
-      <button class="btn block" type="button" data-enter="manager">Open as Manager</button>
-      <button class="btn block" type="button" data-enter="admin" style="margin-top:8px">Open as Admin</button>
+      <button class="btn block" type="button" id="enterManager" data-enter="manager">Open as Manager</button>
+      <button class="btn block" type="button" id="enterAdmin" data-enter="admin" style="margin-top:8px">Open as Admin</button>
       <p class="muted" style="margin-top:12px">Player site: <a href="../home.html">../home.html</a></p>
+      <p class="muted" id="enterError" hidden style="color:#c44;margin-top:10px"></p>
     </div>
   </main>
-  <script src="js/store.js"></script>
+  <script src="js/store.js?v=3"></script>
   <script>
-    const sess = OfficeStore.load().session;
-    if (sess) location.href = "app.html#home";
-    document.querySelectorAll("[data-enter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const ok = OfficeStore.enterAs(btn.getAttribute("data-enter"));
-        if (!ok) {
-          alert("Unknown demo role.");
-          return;
+    (function () {
+      function go(role) {
+        try {
+          if (typeof OfficeStore === "undefined" || typeof OfficeStore.enterAs !== "function") {
+            throw new Error("Office store failed to load. Hard-refresh and try again.");
+          }
+          const ok = OfficeStore.enterAs(role);
+          if (!ok) throw new Error("Unknown demo role.");
+          location.href = "app.html?v=3#home";
+        } catch (err) {
+          const el = document.getElementById("enterError");
+          if (el) {
+            el.hidden = false;
+            el.textContent = String(err && err.message ? err.message : err);
+          } else {
+            alert(String(err && err.message ? err.message : err));
+          }
         }
-        location.href = "app.html#home";
-      });
-    });
+      }
+      const sess = (typeof OfficeStore !== "undefined" && OfficeStore.load().session) || null;
+      if (sess) location.href = "app.html?v=3#home";
+      document.getElementById("enterManager")?.addEventListener("click", () => go("manager"));
+      document.getElementById("enterAdmin")?.addEventListener("click", () => go("admin"));
+    })();
   </script>
 </body>
 </html>
