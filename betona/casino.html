@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d5c42" />
+  <title>Betona — Casino</title>
+  <link rel="stylesheet" href="css/betona.css" />
+</head>
+<body>
+  <div data-shell></div>
+  <div class="product-tabs">
+    <a href="sports.html">Baste Sportive</a>
+    <a class="active" href="casino.html">Casino</a>
+    <a href="virtuals.html">Virtuale</a>
+    <a href="poker.html">Top Poker</a>
+  </div>
+  <div class="subhead">
+    <a href="home.html" data-icon="back" aria-label="Mbrapa"></a>
+    <h1>CASINO</h1>
+    <button type="button" class="sq" aria-label="Kërko" data-icon="search"></button>
+    <button type="button" class="sq" aria-label="Më shumë" data-icon="more"></button>
+  </div>
+  <div class="casino-hero">PROMO · SLOTET E JAVËS</div>
+  <div class="jackpots cols-3" style="padding:0 10px">
+    <div class="jack"><div class="lbl">Mega</div><div class="amt">€ 3,771</div></div>
+    <div class="jack"><div class="lbl">Weekly</div><div class="amt">€ 1,162</div></div>
+    <div class="jack"><div class="lbl">Daily</div><div class="amt">€ 113</div></div>
+  </div>
+  <div class="empty-bar" style="font-size:12px">arlind fitoi €12.00 në Lucky Fruits</div>
+  <div class="sport-tabs">
+    <a class="active" href="#">Favorites</a>
+    <a href="#">Featured</a>
+    <a href="#">All Slots (24)</a>
+  </div>
+  <div class="game-grid">
+    <div class="game-tile">Sizzling Hot</div>
+    <div class="game-tile">Book of Ra</div>
+    <div class="game-tile">Cash Fruits</div>
+    <div class="game-tile">Hot Scatter</div>
+    <div class="game-tile">Neon Reels</div>
+    <div class="game-tile">Crystal Mine</div>
+  </div>
+  <div class="provider-bar">Provider — Të gjithë ▾</div>
+  <script src="js/icons.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    Betona.requireAuth();
+    Betona.renderHeader("casino");
+    BetonaIcons.mountAll();
+  </script>
+</body>
+</html>

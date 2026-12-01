@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Betona Office — Hyrje</title>
+  <link rel="stylesheet" href="css/office.css" />
+</head>
+<body>
+  <main class="login-wrap">
+    <form class="login-card" id="loginForm">
+      <h1>BETONA OFFICE</h1>
+      <p>Paneli i menaxhimit (demo lokal). Përdorues: <b>manager</b> / çdo fjalëkalim — ose <b>admin</b>.</p>
+      <div class="field">
+        <label for="user">Përdoruesi</label>
+        <input id="user" name="user" value="manager" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="pass">Fjalëkalimi</label>
+        <input id="pass" name="pass" type="password" value="demo" required autocomplete="current-password" />
+      </div>
+      <button class="btn block" type="submit">Hyr</button>
+      <p class="muted" style="margin-top:12px">Player site: <a href="../home.html">../home.html</a></p>
+    </form>
+  </main>
+  <script src="js/store.js"></script>
+  <script>
+    const sess = OfficeStore.load().session;
+    if (sess) location.href = "app.html#home";
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = e.target.user.value.trim();
+      const pass = e.target.pass.value;
+      const ok = OfficeStore.login(user, pass);
+      if (!ok) {
+        alert("Përdorues i panjohur. Provo manager ose admin.");
+        return;
+      }
+      location.href = "app.html#home";
+    });
+  </script>
+</body>
+</html>

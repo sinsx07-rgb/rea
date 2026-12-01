@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="rim" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#f5d76e"/>
+      <stop offset="55%" stop-color="#c9a227"/>
+      <stop offset="100%" stop-color="#7a5a10"/>
+    </radialGradient>
+    <radialGradient id="felt" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#14532d"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#rim)"/>
+  <circle cx="32" cy="32" r="23" fill="url(#felt)"/>
+  <g stroke="#fef3c7" stroke-width="1.2" opacity=".9">
+    <circle cx="32" cy="32" r="19"/>
+    <circle cx="32" cy="32" r="9"/>
+  </g>
+  <g transform="translate(32 32)">
+    <g>
+      <path d="M0-18.5A18.5 18.5 0 0 1 9.25-16" stroke="#dc2626" stroke-width="3.2" fill="none"/>
+      <path d="M9.25-16A18.5 18.5 0 0 1 16-9.25" stroke="#111" stroke-width="3.2" fill="none"/>
+      <path d="M16-9.25A18.5 18.5 0 0 1 18.5 0" stroke="#dc2626" stroke-width="3.2" fill="none"/>
+      <path d="M18.5 0A18.5 18.5 0 0 1 16 9.25" stroke="#111" stroke-width="3.2" fill="none"/>
+      <path d="M16 9.25A18.5 18.5 0 0 1 9.25 16" stroke="#dc2626" stroke-width="3.2" fill="none"/>
+      <path d="M9.25 16A18.5 18.5 0 0 1 0 18.5" stroke="#111" stroke-width="3.2" fill="none"/>
+      <path d="M0 18.5A18.5 18.5 0 0 1-9.25 16" stroke="#dc2626" stroke-width="3.2" fill="none"/>
+      <path d="M-9.25 16A18.5 18.5 0 0 1-16 9.25" stroke="#111" stroke-width="3.2" fill="none"/>
+      <path d="M-16 9.25A18.5 18.5 0 0 1-18.5 0" stroke="#dc2626" stroke-width="3.2" fill="none"/>
+      <path d="M-18.5 0A18.5 18.5 0 0 1-16-9.25" stroke="#111" stroke-width="3.2" fill="none"/>
+      <path d="M-16-9.25A18.5 18.5 0 0 1-9.25-16" stroke="#dc2626" stroke-width="3.2" fill="none"/>
+      <path d="M-9.25-16A18.5 18.5 0 0 1 0-18.5" stroke="#111" stroke-width="3.2" fill="none"/>
+    </g>
+    <path d="M0-8 L2.4-2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4-2.4 Z" fill="#fde68a" stroke="#92400e" stroke-width=".6"/>
+    <circle r="3.4" fill="#fff" stroke="#444" stroke-width=".8"/>
+    <circle r="1.4" fill="#222"/>
+  </g>
+</svg>

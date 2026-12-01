@@ -1,0 +1,9 @@
+Twemoji icons by Twitter/X, maintained at https://github.com/jdecked/twemoji
+License: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Source tag: jdecked/twemoji@15.1.0 via jsDelivr
+Graphics used: 1f5a5 (virtuale/computer),
+26bd (football), 1f3c0 (basketball), 1f3be (tennis), 1f4c5 (calendar)
+
+casino.svg — original Betona drawing (casino chip). Twemoji has no chip emoji.
+poker.svg — original Betona drawing (two overlapping cards). Not Twemoji / not Verona.
+Not from Verona/TopGame.
