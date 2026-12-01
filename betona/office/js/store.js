@@ -1,5 +1,5 @@
 /* Betona Office local store — demo data for LiveOffice-like modules */
-const OfficeStore = (() => {
+window.OfficeStore = (() => {
   const KEY = "betona.office.v1";
 
   function seed() {
@@ -67,18 +67,31 @@ const OfficeStore = (() => {
     return state;
   }
 
+  function mergeSeed(partial) {
+    const base = seed();
+    const next = { ...base, ...(partial && typeof partial === "object" ? partial : {}) };
+    // Keep arrays/objects from seed when partial wiped them
+    for (const k of Object.keys(base)) {
+      if (next[k] == null) next[k] = base[k];
+    }
+    if (partial && partial.session) next.session = partial.session;
+    return scrubSecrets(next);
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) {
         const s = seed();
-        localStorage.setItem(KEY, JSON.stringify(s));
+        save(s);
         return s;
       }
-      return scrubSecrets(JSON.parse(raw));
+      const merged = mergeSeed(JSON.parse(raw));
+      save(merged);
+      return merged;
     } catch {
       const s = seed();
-      localStorage.setItem(KEY, JSON.stringify(s));
+      save(s);
       return s;
     }
   }

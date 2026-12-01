@@ -1,5 +1,5 @@
 /* Betona Live Office — SPA shell + modules */
-const OfficeApp = (() => {
+window.OfficeApp = (() => {
   const routes = {
     home: { title: "Kryesore", render: pageHome },
     "admin-users": { title: "Admin Përdorues", render: pageUsers },

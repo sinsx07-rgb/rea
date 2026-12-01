@@ -5,44 +5,88 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>Betona Office — Hyrje</title>
-  <link rel="stylesheet" href="css/office.css?v=3" />
+  <link rel="stylesheet" href="css/office.css?v=4" />
 </head>
 <body>
   <main class="login-wrap">
     <div class="login-card" id="loginCard">
       <h1>BETONA OFFICE</h1>
       <p>Mock management console — no real accounts or passwords. Pick a demo role to explore the UI.</p>
-      <button class="btn block" type="button" id="enterManager" data-enter="manager">Open as Manager</button>
-      <button class="btn block" type="button" id="enterAdmin" data-enter="admin" style="margin-top:8px">Open as Admin</button>
+      <button class="btn block" type="button" id="enterManager">Open as Manager</button>
+      <button class="btn block" type="button" id="enterAdmin" style="margin-top:8px">Open as Admin</button>
       <p class="muted" style="margin-top:12px">Player site: <a href="../home.html">../home.html</a></p>
       <p class="muted" id="enterError" hidden style="color:#c44;margin-top:10px"></p>
     </div>
   </main>
-  <script src="js/store.js?v=3"></script>
+  <!-- Entry is self-contained so a stale cached store.js cannot block the buttons. -->
   <script>
     (function () {
-      function go(role) {
+      var KEY = "betona.office.v1";
+      var ROLES = {
+        manager: { username: "manager", name: "Test Arl", role: "Manager" },
+        admin: { username: "admin", name: "Admin Betona", role: "Admin" }
+      };
+
+      function readState() {
         try {
-          if (typeof OfficeStore === "undefined" || typeof OfficeStore.enterAs !== "function") {
-            throw new Error("Office store failed to load. Hard-refresh and try again.");
-          }
-          const ok = OfficeStore.enterAs(role);
-          if (!ok) throw new Error("Unknown demo role.");
-          location.href = "app.html?v=3#home";
+          var raw = localStorage.getItem(KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeSession(roleKey) {
+        var role = ROLES[roleKey];
+        if (!role) throw new Error("Unknown demo role.");
+        var state = readState() || {};
+        state.session = {
+          username: role.username,
+          name: role.name,
+          role: role.role,
+          at: new Date().toISOString()
+        };
+        if (!Array.isArray(state.users)) state.users = [];
+        if (!state.users.some(function (u) { return u && u.username === role.username; })) {
+          state.users.push({
+            id: "u-" + role.username,
+            username: role.username,
+            name: role.name.split(" ")[0],
+            surname: role.name.split(" ").slice(1).join(" ") || role.role,
+            email: role.username + "@betona.local",
+            role: role.role,
+            active: true
+          });
+        }
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (e) {
+          /* continue even if storage is blocked; app will re-seed */
+        }
+        return state.session;
+      }
+
+      function go(roleKey) {
+        var errEl = document.getElementById("enterError");
+        try {
+          writeSession(roleKey);
+          location.href = "app.html?v=4#home";
         } catch (err) {
-          const el = document.getElementById("enterError");
-          if (el) {
-            el.hidden = false;
-            el.textContent = String(err && err.message ? err.message : err);
-          } else {
-            alert(String(err && err.message ? err.message : err));
+          if (errEl) {
+            errEl.hidden = false;
+            errEl.textContent = String(err && err.message ? err.message : err);
           }
         }
       }
-      const sess = (typeof OfficeStore !== "undefined" && OfficeStore.load().session) || null;
-      if (sess) location.href = "app.html?v=3#home";
-      document.getElementById("enterManager")?.addEventListener("click", () => go("manager"));
-      document.getElementById("enterAdmin")?.addEventListener("click", () => go("admin"));
+
+      var existing = readState();
+      if (existing && existing.session) {
+        location.href = "app.html?v=4#home";
+        return;
+      }
+      document.getElementById("enterManager").onclick = function () { go("manager"); };
+      document.getElementById("enterAdmin").onclick = function () { go("admin"); };
     })();
   </script>
 </body>
