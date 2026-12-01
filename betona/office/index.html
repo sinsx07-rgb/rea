@@ -8,35 +8,27 @@
 </head>
 <body>
   <main class="login-wrap">
-    <form class="login-card" id="loginForm">
+    <div class="login-card" id="loginCard">
       <h1>BETONA OFFICE</h1>
-      <p>Paneli i menaxhimit (demo). Hyr me <b>manager</b> / <b>demo</b> ose <b>admin</b> / <b>demo</b>.</p>
-      <div class="field">
-        <label for="user">Përdoruesi</label>
-        <input id="user" name="user" value="manager" required autocomplete="username" />
-      </div>
-      <div class="field">
-        <label for="pass">Fjalëkalimi</label>
-        <input id="pass" name="pass" type="password" value="demo" required autocomplete="current-password" />
-      </div>
-      <button class="btn block" type="submit">Hyr</button>
+      <p>Mock management console — no real accounts or passwords. Pick a demo role to explore the UI.</p>
+      <button class="btn block" type="button" data-enter="manager">Open as Manager</button>
+      <button class="btn block" type="button" data-enter="admin" style="margin-top:8px">Open as Admin</button>
       <p class="muted" style="margin-top:12px">Player site: <a href="../home.html">../home.html</a></p>
-    </form>
+    </div>
   </main>
   <script src="js/store.js"></script>
   <script>
     const sess = OfficeStore.load().session;
     if (sess) location.href = "app.html#home";
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const user = e.target.user.value.trim();
-      const pass = e.target.pass.value;
-      const ok = OfficeStore.login(user, pass);
-      if (!ok) {
-        alert("Hyrje e gabuar. Provo manager/demo ose admin/demo.");
-        return;
-      }
-      location.href = "app.html#home";
+    document.querySelectorAll("[data-enter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ok = OfficeStore.enterAs(btn.getAttribute("data-enter"));
+        if (!ok) {
+          alert("Unknown demo role.");
+          return;
+        }
+        location.href = "app.html#home";
+      });
     });
   </script>
 </body>

@@ -475,7 +475,6 @@ const OfficeApp = (() => {
           email: String(fd.get("email") || ""),
           role: String(fd.get("role") || "Manager"),
           active: true,
-          password: "demo",
         });
       });
       route();
@@ -671,6 +670,7 @@ const OfficeApp = (() => {
         </nav>
       </aside>
       <div class="main">
+        <div class="mock-banner" role="status">Mock admin — not secure · open demo UI · sample data only</div>
         <header class="topbar">
           <button class="icon-btn" type="button" data-open-side aria-label="Menu">☰</button>
           <div class="logo">BETONA <b>OFFICE</b></div>
