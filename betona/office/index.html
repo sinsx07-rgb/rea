@@ -4,8 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <base href="/office/" />
   <title>Betona Office — Hyrje</title>
-  <link rel="stylesheet" href="css/office.css?v=4" />
+  <link rel="stylesheet" href="css/office.css?v=5" />
 </head>
 <body>
   <main class="login-wrap">
@@ -14,14 +15,14 @@
       <p>Mock management console — no real accounts or passwords. Pick a demo role to explore the UI.</p>
       <button class="btn block" type="button" id="enterManager">Open as Manager</button>
       <button class="btn block" type="button" id="enterAdmin" style="margin-top:8px">Open as Admin</button>
-      <p class="muted" style="margin-top:12px">Player site: <a href="../home.html">../home.html</a></p>
+      <p class="muted" style="margin-top:12px">Player site: <a href="/home.html">/home.html</a></p>
       <p class="muted" id="enterError" hidden style="color:#c44;margin-top:10px"></p>
     </div>
   </main>
-  <!-- Entry is self-contained so a stale cached store.js cannot block the buttons. -->
   <script>
     (function () {
       var KEY = "betona.office.v1";
+      var APP = "/office/app.html#home";
       var ROLES = {
         manager: { username: "manager", name: "Test Arl", role: "Manager" },
         admin: { username: "admin", name: "Admin Betona", role: "Admin" }
@@ -30,8 +31,7 @@
       function readState() {
         try {
           var raw = localStorage.getItem(KEY);
-          if (!raw) return null;
-          return JSON.parse(raw);
+          return raw ? JSON.parse(raw) : null;
         } catch (e) {
           return null;
         }
@@ -59,11 +59,7 @@
             active: true
           });
         }
-        try {
-          localStorage.setItem(KEY, JSON.stringify(state));
-        } catch (e) {
-          /* continue even if storage is blocked; app will re-seed */
-        }
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
         return state.session;
       }
 
@@ -71,7 +67,7 @@
         var errEl = document.getElementById("enterError");
         try {
           writeSession(roleKey);
-          location.href = "app.html?v=4#home";
+          location.assign(APP);
         } catch (err) {
           if (errEl) {
             errEl.hidden = false;
@@ -80,9 +76,13 @@
         }
       }
 
+      if (location.pathname === "/office") {
+        history.replaceState(null, "", "/office/");
+      }
+
       var existing = readState();
       if (existing && existing.session) {
-        location.href = "app.html?v=4#home";
+        location.assign(APP);
         return;
       }
       document.getElementById("enterManager").onclick = function () { go("manager"); };

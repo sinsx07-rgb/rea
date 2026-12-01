@@ -164,7 +164,7 @@ window.OfficeStore = (() => {
 
   function requireSession() {
     const s = load().session;
-    if (!s) location.href = "index.html";
+    if (!s) location.assign("/office/");
     return s;
   }
 

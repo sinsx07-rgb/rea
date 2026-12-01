@@ -4,18 +4,22 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <base href="/office/" />
   <title>Betona Office</title>
-  <link rel="stylesheet" href="css/office.css?v=4" />
+  <link rel="stylesheet" href="css/office.css?v=5" />
 </head>
 <body>
   <div class="app" id="app"></div>
-  <script src="../js/stories.js?v=4"></script>
-  <script src="js/store.js?v=4"></script>
-  <script src="../js/api/config.js?v=4"></script>
-  <script src="../js/api/sports.js?v=4"></script>
-  <script src="../js/api/casino.js?v=4"></script>
-  <script src="../js/api/virtuals.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
-  <script>OfficeApp.boot();</script>
+  <script src="/js/stories.js?v=5"></script>
+  <script src="/office/js/store.js?v=5"></script>
+  <script src="/js/api/config.js?v=5"></script>
+  <script src="/js/api/sports.js?v=5"></script>
+  <script src="/js/api/casino.js?v=5"></script>
+  <script src="/js/api/virtuals.js?v=5"></script>
+  <script src="/office/js/app.js?v=5"></script>
+  <script>
+    if (location.pathname === "/office") location.replace("/office/app.html" + location.hash);
+    OfficeApp.boot();
+  </script>
 </body>
 </html>

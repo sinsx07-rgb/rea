@@ -679,7 +679,7 @@ window.OfficeApp = (() => {
           <div class="top-actions">
             <button class="icon-btn" type="button" title="Gjuha">🌐</button>
             <button class="icon-btn" type="button" title="Mesazhe">✉</button>
-            <a class="icon-btn" href="../home.html" title="Player" style="display:grid;place-items:center">▶</a>
+            <a class="icon-btn" href="/home.html" title="Player" style="display:grid;place-items:center">▶</a>
             <div class="user-menu">
               <button class="user-btn" type="button" data-user-toggle>
                 <span class="avatar">${escapeHtml((session.name || "U").slice(0, 1))}</span>
@@ -718,7 +718,7 @@ window.OfficeApp = (() => {
     $("[data-user-toggle]")?.addEventListener("click", () => $("[data-user-menu]")?.classList.toggle("open"));
     $("[data-logout]")?.addEventListener("click", () => {
       OfficeStore.logout();
-      location.href = "index.html";
+      location.assign("/office/");
     });
 
     // office header stories (same store as player)
@@ -762,6 +762,7 @@ window.OfficeApp = (() => {
 
   function boot() {
     const session = OfficeStore.requireSession();
+    if (!session) return;
     renderShell(session);
     window.addEventListener("hashchange", route);
     if (!location.hash) location.hash = "#home";
