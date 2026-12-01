@@ -10,7 +10,7 @@
   <main class="login-wrap">
     <form class="login-card" id="loginForm">
       <h1>BETONA OFFICE</h1>
-      <p>Paneli i menaxhimit (demo lokal). Përdorues: <b>manager</b> / çdo fjalëkalim — ose <b>admin</b>.</p>
+      <p>Paneli i menaxhimit (demo). Hyr me <b>manager</b> / <b>demo</b> ose <b>admin</b> / <b>demo</b>.</p>
       <div class="field">
         <label for="user">Përdoruesi</label>
         <input id="user" name="user" value="manager" required autocomplete="username" />
@@ -33,7 +33,7 @@
       const pass = e.target.pass.value;
       const ok = OfficeStore.login(user, pass);
       if (!ok) {
-        alert("Përdorues i panjohur. Provo manager ose admin.");
+        alert("Hyrje e gabuar. Provo manager/demo ose admin/demo.");
         return;
       }
       location.href = "app.html#home";

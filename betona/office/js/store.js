@@ -7,8 +7,8 @@ const OfficeStore = (() => {
     return {
       session: null,
       users: [
-        { id: "u1", username: "admin", name: "Admin", surname: "Betona", email: "admin@betona.local", role: "Admin", active: true },
-        { id: "u2", username: "manager", name: "Test", surname: "Arl", email: "manager@betona.local", role: "Manager", active: true },
+        { id: "u1", username: "admin", name: "Admin", surname: "Betona", email: "admin@betona.local", role: "Admin", active: true, password: "demo" },
+        { id: "u2", username: "manager", name: "Test", surname: "Arl", email: "manager@betona.local", role: "Manager", active: true, password: "demo" },
       ],
       players: [
         { id: "p1", username: "arlind", name: "Arlind", surname: "Demo", branch: "Tirana", credit: 25, currency: "EUR", status: "Aktiv", registered: "2026-03-01", lastLogin: "2026-03-01 12:00" },
@@ -55,6 +55,18 @@ const OfficeStore = (() => {
     };
   }
 
+  function ensureUserPasswords(state) {
+    let changed = false;
+    (state.users || []).forEach((u) => {
+      if (!u.password) {
+        u.password = "demo";
+        changed = true;
+      }
+    });
+    if (changed) save(state);
+    return state;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
@@ -63,7 +75,7 @@ const OfficeStore = (() => {
         localStorage.setItem(KEY, JSON.stringify(s));
         return s;
       }
-      return JSON.parse(raw);
+      return ensureUserPasswords(JSON.parse(raw));
     } catch {
       const s = seed();
       localStorage.setItem(KEY, JSON.stringify(s));
@@ -85,8 +97,9 @@ const OfficeStore = (() => {
   function login(username, password) {
     const state = load();
     const user = state.users.find((u) => u.username === username);
-    // demo: any non-empty password works for known users; also accept manager/admin defaults
-    if (!user || !password) return null;
+    // Demo-only fixed credentials (not a real auth server). Reject wrong/empty passwords.
+    const expected = user && typeof user.password === "string" ? user.password : null;
+    if (!user || !password || !expected || password !== expected) return null;
     state.session = { username: user.username, name: `${user.name} ${user.surname}`, role: user.role, at: new Date().toISOString() };
     state.logs.unshift({
       id: "l" + Date.now(),

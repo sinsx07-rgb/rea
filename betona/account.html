@@ -35,8 +35,9 @@
     Betona.requireAuth();
     Betona.renderHeader("account");
     const s = Betona.session() || {};
+    const esc = Betona.escapeHtml;
     document.getElementById("profileCard").innerHTML =
-      `<strong>${s.user || "-"}</strong><div style="color:var(--muted);margin-top:6px">Bilanci: <b style="color:#a8c4aa">${(s.balance ?? 0).toFixed(2)} EUR</b></div>`;
+      `<strong>${esc(s.user || "-")}</strong><div style="color:var(--muted);margin-top:6px">Bilanci: <b style="color:#a8c4aa">${Number(s.balance ?? 0).toFixed(2)} EUR</b></div>`;
     document.getElementById("logoutBtn").onclick = () => {
       localStorage.removeItem("betona.session");
       location.href = "index.html";

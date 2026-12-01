@@ -91,19 +91,22 @@
       });
     }
 
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
     function render() {
       const list = BetonaStories.load().sort((a, b) => a.order - b.order);
       const preview = document.getElementById("preview");
       const active = list.filter((s) => s.active);
       preview.innerHTML = active.map((s, i) =>
-        `<span class="story-circle" style="z-index:${active.length - i}"><img src="${s.circle}" alt=""></span>`
+        `<span class="story-circle" style="z-index:${active.length - i}"><img src="${escapeHtml(s.circle || "")}" alt=""></span>`
       ).join("") || `<span class="muted">Asnjë story aktive</span>`;
 
       document.getElementById("list").innerHTML = list.map((s, idx) => `
         <div class="card" data-id="${s.id}">
-          <h3>${s.title || "Untitled"} <span class="muted">#${s.order}</span></h3>
+          <h3>${escapeHtml(s.title || "Untitled")} <span class="muted">#${s.order}</span></h3>
           <div class="grid">
-            <label>Titulli<input data-f="title" value="${s.title || ""}" /></label>
+            <label>Titulli<input data-f="title" value="${escapeHtml(s.title || "")}" /></label>
             <label>Renditja<input data-f="order" type="number" value="${s.order || 0}" /></label>
             <label>Aktive
               <select data-f="active">
@@ -115,13 +118,13 @@
               <input data-circle-file type="file" accept="image/*" />
             </label>
             <label style="grid-column:1/-1">Circle URL / data
-              <textarea data-f="circle">${s.circle || ""}</textarea>
+              <textarea data-f="circle">${escapeHtml(s.circle || "")}</textarea>
             </label>
             <label style="grid-column:1/-1">Slide 1 image URL / data
-              <textarea data-f="slideImage">${s.slides?.[0]?.image || ""}</textarea>
+              <textarea data-f="slideImage">${escapeHtml(s.slides?.[0]?.image || "")}</textarea>
             </label>
-            <label>Slide caption<input data-f="slideCaption" value="${s.slides?.[0]?.caption || ""}" /></label>
-            <label>Slide link<input data-f="slideLink" value="${s.slides?.[0]?.link || ""}" /></label>
+            <label>Slide caption<input data-f="slideCaption" value="${escapeHtml(s.slides?.[0]?.caption || "")}" /></label>
+            <label>Slide link<input data-f="slideLink" value="${escapeHtml(s.slides?.[0]?.link || "")}" /></label>
             <label>Kohëzgjatja (sek)<input data-f="slideDuration" type="number" min="2" value="${s.slides?.[0]?.duration || 4}" /></label>
             <label>Upload slide image<input data-slide-file type="file" accept="image/*" /></label>
           </div>

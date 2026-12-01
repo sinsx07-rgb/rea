@@ -33,6 +33,14 @@ const OfficeApp = (() => {
   };
 
   function $(sel, root = document) { return root.querySelector(sel); }
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
   function el(html) {
     const t = document.createElement("template");
     t.innerHTML = html.trim();
@@ -77,7 +85,7 @@ const OfficeApp = (() => {
         <div class="card-h">Feeds</div>
         <div class="card-b">
           <div class="feed-list">
-            ${feeds.map((f) => `<div class="feed-item"><div class="t">${f.time}</div>${f.text}</div>`).join("") || `<div class="empty">Nuk ka feeds</div>`}
+            ${feeds.map((f) => `<div class="feed-item"><div class="t">${escapeHtml(f.time)}</div>${escapeHtml(f.text)}</div>`).join("") || `<div class="empty">Nuk ka feeds</div>`}
           </div>
         </div>
       </div>`;
@@ -101,7 +109,7 @@ const OfficeApp = (() => {
           <div class="card-h">Ticket Feeds</div>
           <div class="card-b">
             ${table(["Bileta", "Lojtari", "Status"], OfficeStore.load().tickets.slice(0, 5).map((t) =>
-              `<tr><td>${t.ticket}</td><td>${t.player}</td><td><span class="badge ${t.status === "Fituese" ? "ok" : t.status === "Aktive" ? "warn" : ""}">${t.status}</span></td></tr>`
+              `<tr><td>${escapeHtml(t.ticket)}</td><td>${escapeHtml(t.player)}</td><td><span class="badge ${t.status === "Fituese" ? "ok" : t.status === "Aktive" ? "warn" : ""}">${escapeHtml(t.status)}</span></td></tr>`
             ).join(""))}
           </div>
         </div>
@@ -115,17 +123,17 @@ const OfficeApp = (() => {
         <div class="card-b" data-tab-panels>
           <div data-panel="credit">
             ${table(["Data", "Nr", "Depozitim", "Tërheqje", "Diferenca"], OfficeStore.load().payments.length
-              ? OfficeStore.load().payments.map((p) => `<tr><td>${p.time}</td><td>${p.id}</td><td>${p.type === "Depozitim" ? money(p.amount) : "0.00"}</td><td>${p.type === "Tërheqje" ? money(p.amount) : "0.00"}</td><td>${money(p.amount)}</td></tr>`).join("")
+              ? OfficeStore.load().payments.map((p) => `<tr><td>${p.time}</td><td>${escapeHtml(p.id)}</td><td>${p.type === "Depozitim" ? money(p.amount) : "0.00"}</td><td>${p.type === "Tërheqje" ? money(p.amount) : "0.00"}</td><td>${money(p.amount)}</td></tr>`).join("")
               : "")}
           </div>
           <div data-panel="login" hidden>
             ${table(["Data", "Përdoruesi", "IP", "Veprimi"], logs.filter((l) => l.type === "LOGIN").map((l) =>
-              `<tr><td>${fmtTime(l.time)}</td><td>${l.who}</td><td>${l.ip}</td><td>${l.action}</td></tr>`
+              `<tr><td>${fmtTime(l.time)}</td><td>${escapeHtml(l.who)}</td><td>${escapeHtml(l.ip)}</td><td>${escapeHtml(l.action)}</td></tr>`
             ).join(""))}
           </div>
           <div data-panel="act" hidden>
             ${table(["Data", "Përdoruesi", "Tipi", "Detaje"], logs.map((l) =>
-              `<tr><td>${fmtTime(l.time)}</td><td>${l.who}</td><td>${l.type}</td><td>${l.detail}</td></tr>`
+              `<tr><td>${fmtTime(l.time)}</td><td>${escapeHtml(l.who)}</td><td>${escapeHtml(l.type)}</td><td>${escapeHtml(l.detail)}</td></tr>`
             ).join(""))}
           </div>
         </div>
@@ -140,7 +148,7 @@ const OfficeApp = (() => {
         <div class="tabs"><button class="active" type="button">Administrimi i Përdoruesve</button><button type="button">Juridiksionet</button></div>
         <div class="card-b">
           ${table(["Përdorues", "Emri", "Email", "Roli", "Status"], users.map((u) =>
-            `<tr><td>${u.username}</td><td>${u.name} ${u.surname}</td><td>${u.email}</td><td>${u.role}</td><td>${u.active ? "Aktiv" : "Jo"}</td></tr>`
+            `<tr><td>${escapeHtml(u.username)}</td><td>${escapeHtml(u.name)} ${escapeHtml(u.surname)}</td><td>${escapeHtml(u.email)}</td><td>${escapeHtml(u.role)}</td><td>${u.active ? "Aktiv" : "Jo"}</td></tr>`
           ).join(""))}
           <h3 style="margin:16px 0 8px;font-size:14px">Shto / Ndrysho</h3>
           <form class="form-grid" data-user-form>
@@ -164,7 +172,7 @@ const OfficeApp = (() => {
         <div class="tabs"><button class="active" type="button">Administrimi i Lojtarëve</button><button type="button">Veprime në Masë</button></div>
         <div class="card-b">
           ${table(["Lojtari", "Emri", "Dega", "Krediti", "Status", "Logini Fundit"], players.map((p) =>
-            `<tr><td>${p.username}</td><td>${p.name} ${p.surname}</td><td>${p.branch}</td><td>${money(p.credit)} ${p.currency}</td><td>${p.status}</td><td>${p.lastLogin}</td></tr>`
+            `<tr><td>${escapeHtml(p.username)}</td><td>${escapeHtml(p.name)} ${escapeHtml(p.surname)}</td><td>${escapeHtml(p.branch)}</td><td>${money(p.credit)} ${escapeHtml(p.currency)}</td><td>${escapeHtml(p.status)}</td><td>${escapeHtml(p.lastLogin)}</td></tr>`
           ).join(""))}
           <h3 style="margin:16px 0 8px;font-size:14px">Shto Lojtar</h3>
           <form class="form-grid" data-player-form>
@@ -194,10 +202,10 @@ const OfficeApp = (() => {
             <label class="full">Përshkrimi<input name="note" /></label>
             <div class="full"><button class="btn" type="submit">Kryej Transaksionin</button></div>
           </form>
-          <datalist id="playerList">${OfficeStore.load().players.map((p) => `<option value="${p.username}">`).join("")}</datalist>
+          <datalist id="playerList">${OfficeStore.load().players.map((p) => `<option value="${escapeHtml(p.username)}">`).join("")}</datalist>
           <h3 style="margin:16px 0 8px;font-size:14px">Historiku</h3>
           ${table(["Data", "Dega", "Lojtari", "Veprimi", "Shuma", "Përshkrimi"], OfficeStore.load().payments.map((p) =>
-            `<tr><td>${p.time}</td><td>${p.branch}</td><td>${p.player}</td><td>${p.type}</td><td>${money(p.amount)}</td><td>${p.note || ""}</td></tr>`
+            `<tr><td>${p.time}</td><td>${escapeHtml(p.branch)}</td><td>${p.player}</td><td>${p.type}</td><td>${money(p.amount)}</td><td>${p.note || ""}</td></tr>`
           ).join(""))}
         </div>
       </div>`;
@@ -205,7 +213,7 @@ const OfficeApp = (() => {
 
   function pageFinanceReports() {
     const rows = OfficeStore.load().payments.map((p) =>
-      `<tr><td>${p.time}</td><td>manager</td><td>${p.branch}</td><td>${p.player}</td><td>Office</td><td>${p.type}</td><td>EUR</td><td>${money(p.amount)}</td><td>OK</td><td>${p.note || ""}</td></tr>`
+      `<tr><td>${p.time}</td><td>manager</td><td>${escapeHtml(p.branch)}</td><td>${p.player}</td><td>Office</td><td>${p.type}</td><td>EUR</td><td>${money(p.amount)}</td><td>OK</td><td>${p.note || ""}</td></tr>`
     ).join("");
     return `
       <h1 class="page-title">Financa · Raporte</h1>
@@ -220,7 +228,7 @@ const OfficeApp = (() => {
       <h1 class="page-title">Degët</h1>
       <div class="card"><div class="card-b">
         ${table(["Dega", "Kompania", "Valuta", "Limiti Lojtarë", "Limiti Pagesë", "Aktive"], OfficeStore.load().branches.map((b) =>
-          `<tr><td>${b.name}</td><td>${b.company}</td><td>${b.currency}</td><td>${b.playerLimit}</td><td>${b.payLimit}</td><td>${b.active ? "Po" : "Jo"}</td></tr>`
+          `<tr><td>${escapeHtml(b.name)}</td><td>${escapeHtml(b.company)}</td><td>${escapeHtml(b.currency)}</td><td>${b.playerLimit}</td><td>${b.payLimit}</td><td>${b.active ? "Po" : "Jo"}</td></tr>`
         ).join(""))}
         <h3 style="margin:16px 0 8px;font-size:14px">Shto Degë</h3>
         <form class="form-grid" data-branch-form>
@@ -240,7 +248,7 @@ const OfficeApp = (() => {
       <div class="card"><div class="card-b">
         ${filterBar()}
         ${table(["Dega", "LojtarID", "Lojtari", "Krediti", "Valuta", "Regjistrimi", "Status"], OfficeStore.load().players.map((p) =>
-          `<tr><td>${p.branch}</td><td>${p.id}</td><td>${p.username}</td><td>${money(p.credit)}</td><td>${p.currency}</td><td>${p.registered}</td><td>${p.status}</td></tr>`
+          `<tr><td>${escapeHtml(p.branch)}</td><td>${escapeHtml(p.id)}</td><td>${escapeHtml(p.username)}</td><td>${money(p.credit)}</td><td>${escapeHtml(p.currency)}</td><td>${escapeHtml(p.registered)}</td><td>${escapeHtml(p.status)}</td></tr>`
         ).join(""))}
       </div></div>`;
   }
@@ -252,7 +260,7 @@ const OfficeApp = (() => {
       <div class="card"><div class="card-b">
         ${filterBar()}
         ${table(["Përdoruesi", "IP", "Tipi Cmd", "Veprimi", "Data", "Detaje"], logs.map((l) =>
-          `<tr><td>${l.who}</td><td>${l.ip}</td><td>${l.type}</td><td>${l.action}</td><td>${fmtTime(l.time)}</td><td>${l.detail}</td></tr>`
+          `<tr><td>${escapeHtml(l.who)}</td><td>${escapeHtml(l.ip)}</td><td>${escapeHtml(l.type)}</td><td>${escapeHtml(l.action)}</td><td>${fmtTime(l.time)}</td><td>${escapeHtml(l.detail)}</td></tr>`
         ).join(""))}
       </div></div>`;
   }
@@ -297,7 +305,7 @@ const OfficeApp = (() => {
           <div class="card-h">Historiku i basteve</div>
           <div class="card-b">
             ${table(["Data", "Luajtur", "Fituar", "Diferenca"], tickets.map((t) =>
-              `<tr><td>${t.time}</td><td>${money(t.played)}</td><td>${money(t.won)}</td><td>${money(t.won - t.played)}</td></tr>`
+              `<tr><td>${escapeHtml(t.time)}</td><td>${money(t.played)}</td><td>${money(t.won)}</td><td>${money(t.won - t.played)}</td></tr>`
             ).join(""))}
           </div>
         </div>
@@ -310,7 +318,7 @@ const OfficeApp = (() => {
       const tix = OfficeStore.load().tickets.filter((t) => t.player === p.username && (mod === "sports" || mod === "virtuals" ? t.module === mod || mod === "sports" && t.module !== "virtuals" : true));
       const played = tix.reduce((a, t) => a + t.played, 0);
       const won = tix.reduce((a, t) => a + t.won, 0);
-      return `<tr><td>${p.branch}</td><td>${p.username}</td><td>${tix.length}</td><td>${tix.reduce((a, t) => a + t.bets, 0)}</td><td>EUR</td><td>${money(played)}</td><td>${money(won)}</td><td>0.00</td><td>0.00</td><td>${money(won - played)}</td><td>—</td><td>On</td></tr>`;
+      return `<tr><td>${escapeHtml(p.branch)}</td><td>${escapeHtml(p.username)}</td><td>${tix.length}</td><td>${tix.reduce((a, t) => a + t.bets, 0)}</td><td>EUR</td><td>${money(played)}</td><td>${money(won)}</td><td>0.00</td><td>0.00</td><td>${money(won - played)}</td><td>—</td><td>On</td></tr>`;
     }).join("");
     return `
       <h1 class="page-title">Raport Xhiro</h1>
@@ -323,7 +331,7 @@ const OfficeApp = (() => {
   function pageTickets(mod) {
     const rows = OfficeStore.load().tickets
       .filter((t) => (mod === "virtuals" ? t.module === "virtuals" : t.module === "sports" || mod === "sports"))
-      .map((t) => `<tr><td>${t.branch}</td><td>${t.player}</td><td>${t.ticket}</td><td>${t.bets}</td><td>${money(t.played)}</td><td>${money(t.won)}</td><td>0.00</td><td>${t.time}</td><td>${t.status}</td><td>${money(t.played)}</td></tr>`)
+      .map((t) => `<tr><td>${escapeHtml(t.branch)}</td><td>${escapeHtml(t.player)}</td><td>${escapeHtml(t.ticket)}</td><td>${t.bets}</td><td>${money(t.played)}</td><td>${money(t.won)}</td><td>0.00</td><td>${escapeHtml(t.time)}</td><td>${escapeHtml(t.status)}</td><td>${money(t.played)}</td></tr>`)
       .join("");
     return `
       <h1 class="page-title">Raport Biletash</h1>
@@ -338,12 +346,12 @@ const OfficeApp = (() => {
   }
   function pagePokerHands() {
     return `<h1 class="page-title">Historiku i Duarve</h1><div class="card"><div class="card-b">${filterBar()}${table(["Data", "Lojtari", "Tavolina", "Luajtur", "Fituar", "Rake"], OfficeStore.load().pokerHands.map((h) =>
-      `<tr><td>${h.time}</td><td>${h.player}</td><td>${h.table}</td><td>${money(h.played)}</td><td>${money(h.won)}</td><td>${money(h.rake)}</td></tr>`
+      `<tr><td>${escapeHtml(h.time)}</td><td>${escapeHtml(h.player)}</td><td>${escapeHtml(h.table)}</td><td>${money(h.played)}</td><td>${money(h.won)}</td><td>${money(h.rake)}</td></tr>`
     ).join(""))}</div></div>`;
   }
   function pageCasinoTx() {
     return `<h1 class="page-title">Kazino · Transaksione</h1><div class="card"><div class="card-b">${filterBar()}${table(["Data", "Lojtari", "Loja", "Bet", "Won"], OfficeStore.load().casinoSpins.map((c) =>
-      `<tr><td>${c.time}</td><td>${c.player}</td><td>${c.game}</td><td>${money(c.bet)}</td><td>${money(c.won)}</td></tr>`
+      `<tr><td>${escapeHtml(c.time)}</td><td>${escapeHtml(c.player)}</td><td>${escapeHtml(c.game)}</td><td>${money(c.bet)}</td><td>${money(c.won)}</td></tr>`
     ).join(""))}</div></div>`;
   }
   function pageCasinoHistory() {
@@ -367,7 +375,7 @@ const OfficeApp = (() => {
   }
   function pageCryptoTx() {
     return `<h1 class="page-title">Kripto · Transaksione</h1><div class="card"><div class="card-b">${filterBar()}${table(["Data", "Lojtari", "Tipi", "Asset", "Shuma", "Status"], OfficeStore.load().cryptoTx.map((x) =>
-      `<tr><td>${x.time}</td><td>${x.player}</td><td>${x.type}</td><td>${x.asset}</td><td>${money(x.amount)}</td><td>${x.status}</td></tr>`
+      `<tr><td>${escapeHtml(x.time)}</td><td>${escapeHtml(x.player)}</td><td>${escapeHtml(x.type)}</td><td>${escapeHtml(x.asset)}</td><td>${money(x.amount)}</td><td>${escapeHtml(x.status)}</td></tr>`
     ).join(""))}</div></div>`;
   }
 
@@ -382,7 +390,7 @@ const OfficeApp = (() => {
         <div class="card-b" data-tab-panels>
           <div data-panel="mine">
             ${table(["Zotëruesi", "Departamenti", "Mesazhi i fundit", "Titulli", "Gjendja"], OfficeStore.load().support.map((s) =>
-              `<tr><td>${s.owner}</td><td>${s.dept}</td><td>${s.last}</td><td>${s.title}</td><td>${s.status}</td></tr>`
+              `<tr><td>${escapeHtml(s.owner)}</td><td>${escapeHtml(s.dept)}</td><td>${escapeHtml(s.last)}</td><td>${escapeHtml(s.title)}</td><td>${escapeHtml(s.status)}</td></tr>`
             ).join(""))}
           </div>
           <div data-panel="new" hidden>
@@ -422,7 +430,7 @@ const OfficeApp = (() => {
           <button type="button" class="btn ghost" data-reset-stories>Rivendos default</button>
         </div>
         ${table(["Titulli", "Renditja", "Aktive", "Slides"], stories.map((s) =>
-          `<tr><td>${s.title}</td><td>${s.order}</td><td>${s.active ? "Po" : "Jo"}</td><td>${s.slides?.length || 0}</td></tr>`
+          `<tr><td>${escapeHtml(s.title)}</td><td>${s.order}</td><td>${s.active ? "Po" : "Jo"}</td><td>${s.slides?.length || 0}</td></tr>`
         ).join(""))}
       </div></div>`;
   }
@@ -467,6 +475,7 @@ const OfficeApp = (() => {
           email: String(fd.get("email") || ""),
           role: String(fd.get("role") || "Manager"),
           active: true,
+          password: "demo",
         });
       });
       route();
@@ -673,8 +682,8 @@ const OfficeApp = (() => {
             <a class="icon-btn" href="../home.html" title="Player" style="display:grid;place-items:center">▶</a>
             <div class="user-menu">
               <button class="user-btn" type="button" data-user-toggle>
-                <span class="avatar">${(session.name || "U").slice(0, 1)}</span>
-                <span>${session.name} (${session.role})</span>
+                <span class="avatar">${escapeHtml((session.name || "U").slice(0, 1))}</span>
+                <span>${escapeHtml(session.name)} (${escapeHtml(session.role)})</span>
               </button>
               <div class="dropdown" data-user-menu>
                 <a href="#admin-users">Profili im</a>
@@ -717,7 +726,7 @@ const OfficeApp = (() => {
       const mount = $("[data-office-stories]");
       const stories = BetonaStories.activeStories();
       mount.innerHTML = stories.map((s, i) =>
-        `<button type="button" class="story-circle" style="z-index:${stories.length - i}" data-open-story="${s.id}"><img src="${s.circle}" alt=""></button>`
+        `<button type="button" class="story-circle" style="z-index:${stories.length - i}" data-open-story="${escapeHtml(s.id)}"><img src="${escapeHtml(s.circle || "")}" alt=""></button>`
       ).join("");
       mount.querySelectorAll("[data-open-story]").forEach((btn) => {
         btn.addEventListener("click", () => BetonaStories.openViewer(btn.getAttribute("data-open-story")));

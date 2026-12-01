@@ -4,11 +4,31 @@ const Betona = (() => {
   const SLIP = "betona.slip";
   const SPORT_MAP = { "1": "Football", "2": "Basketball", "5": "Tennis" };
 
-  function session() {
-    try { return JSON.parse(localStorage.getItem(KEY) || "null"); }
-    catch { return null; }
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
-  function setSession(s) { localStorage.setItem(KEY, JSON.stringify(s)); }
+
+  function sanitizeUsername(raw) {
+    const cleaned = String(raw ?? "").trim().slice(0, 32).replace(/[^\w.\-@]/g, "");
+    return cleaned || "player";
+  }
+
+  function session() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && typeof s.user === "string") s.user = sanitizeUsername(s.user);
+      return s;
+    } catch { return null; }
+  }
+  function setSession(s) {
+    if (s && s.user != null) s.user = sanitizeUsername(s.user);
+    localStorage.setItem(KEY, JSON.stringify(s));
+  }
   function requireAuth() { if (!session()) location.href = "index.html"; }
   function logout() {
     localStorage.removeItem(KEY);
@@ -87,6 +107,7 @@ const Betona = (() => {
   function shellHtml(active) {
     const s = session() || { user: "mysafir", balance: 0 };
     const bal = Number(s.balance).toFixed(2);
+    const userLabel = escapeHtml(s.user || "mysafir");
     return `
       <header class="topbar">
         <button type="button" class="tb-btn" data-open-drawer aria-label="Menu"><span data-icon="menu"></span> A-Z</button>
@@ -119,7 +140,7 @@ const Betona = (() => {
         <div class="drawer-account">
           <div class="title-row">
             <strong>Llogaria ime</strong>
-            <span class="user">( ${s.user} )</span>
+            <span class="user">( ${userLabel} )</span>
           </div>
           <div class="drawer-balance">
             <span class="eye" aria-hidden="true">◉</span>
@@ -610,7 +631,7 @@ const Betona = (() => {
     if (session()) location.href = "home.html";
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      setSession({ user: form.user.value.trim() || "player", balance: 25 });
+      setSession({ user: sanitizeUsername(form.user.value), balance: 25 });
       setSlip([]);
       location.href = "home.html";
     });
@@ -635,6 +656,6 @@ const Betona = (() => {
 
   return {
     requireAuth, renderHeader, renderHome, renderSports, renderLive, renderResults,
-    initLogin, moneyAction, session,
+    initLogin, moneyAction, session, escapeHtml, sanitizeUsername,
   };
 })();

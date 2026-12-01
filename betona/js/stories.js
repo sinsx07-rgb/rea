@@ -2,6 +2,22 @@
 const BetonaStories = (() => {
   const KEY = "betona.stories";
 
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(value) {
+    const s = String(value ?? "").trim();
+    if (!s) return "";
+    if (/^(https?:|data:image\/|\/|\.\/|[a-z0-9_\-]+\.html)/i.test(s) && !/^javascript:/i.test(s)) return s;
+    return "";
+  }
+
   const DEFAULTS = [
     {
       id: "s1",
@@ -85,8 +101,8 @@ const BetonaStories = (() => {
     mount.innerHTML = stories
       .map(
         (s, i) => `
-      <button type="button" class="story-circle" data-story-open="${s.id}" style="z-index:${stories.length - i}" aria-label="${s.title}">
-        <img src="${s.circle}" alt="" />
+      <button type="button" class="story-circle" data-story-open="${escapeHtml(s.id)}" style="z-index:${stories.length - i}" aria-label="${escapeHtml(s.title)}">
+        <img src="${escapeHtml(safeUrl(s.circle))}" alt="" />
       </button>`
       )
       .join("");
@@ -159,15 +175,17 @@ const BetonaStories = (() => {
       return;
     }
     viewer.querySelector("[data-story-title]").textContent = story.title;
-    viewer.querySelector("[data-story-img]").src = slide.image;
+    viewer.querySelector("[data-story-img]").src = safeUrl(slide.image);
     viewer.querySelector("[data-story-caption]").textContent = slide.caption || "";
     const cta = viewer.querySelector("[data-story-cta]");
-    if (slide.link) {
+    const link = safeUrl(slide.link);
+    if (link) {
       cta.hidden = false;
-      cta.href = slide.link;
+      cta.href = link;
       cta.textContent = "Shiko";
     } else {
       cta.hidden = true;
+      cta.removeAttribute("href");
     }
     const prog = viewer.querySelector("[data-story-progress]");
     prog.innerHTML = story.slides
