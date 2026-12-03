@@ -1,52 +1,35 @@
 /* Betona Office local store — demo data for LiveOffice-like modules */
 window.OfficeStore = (() => {
   const KEY = "betona.office.v1";
+  const SEED_VERSION = 2;
+  // v1 shipped sample rows for players that no longer exist (arlind, mysafir).
+  const LEGACY_SAMPLE_IDS = new Set(["t1", "t2", "t3", "c1", "c2", "h1", "s1", "l2", "f1", "f2", "f3", "x1"]);
+  const LEGACY_SAMPLE_LISTS = ["tickets", "casinoSpins", "pokerHands", "support", "logs", "feeds", "cryptoTx"];
 
   function seed() {
     const now = Date.now();
     return {
+      seedVersion: SEED_VERSION,
       session: null,
       users: [
         { id: "u1", username: "admin", name: "Admin", surname: "Betona", email: "admin@betona.local", role: "Admin", active: true },
         { id: "u2", username: "manager", name: "Test", surname: "Arl", email: "manager@betona.local", role: "Manager", active: true },
       ],
-      players: [
-        { id: "p1", username: "arlind", name: "Arlind", surname: "Demo", branch: "Tirana", credit: 25, currency: "EUR", status: "Aktiv", registered: "2026-03-01", lastLogin: "2026-03-01 12:00" },
-        { id: "p2", username: "mysafir", name: "My", surname: "Safir", branch: "Durres", credit: 10, currency: "EUR", status: "Aktiv", registered: "2026-02-20", lastLogin: "2026-02-28 19:10" },
-        { id: "p3", username: "guest01", name: "Guest", surname: "One", branch: "Tirana", credit: 0, currency: "EUR", status: "Jo Aktiv", registered: "2026-01-11", lastLogin: "—" },
-      ],
+      players: [],
       branches: [
         { id: "b1", name: "Tirana", company: "Betona SHPK", currency: "EUR", playerLimit: 500, payLimit: 5000, active: true },
         { id: "b2", name: "Durres", company: "Betona SHPK", currency: "EUR", playerLimit: 200, payLimit: 2000, active: true },
       ],
       payments: [],
-      tickets: [
-        { id: "t1", branch: "Tirana", player: "arlind", ticket: "10021", bets: 2, played: 5, won: 0, status: "Humbur", time: "2026-03-01 11:20", module: "sports" },
-        { id: "t2", branch: "Tirana", player: "arlind", ticket: "10022", bets: 1, played: 2, won: 4.2, status: "Fituese", time: "2026-03-01 11:40", module: "sports" },
-        { id: "t3", branch: "Durres", player: "mysafir", ticket: "V9001", bets: 1, played: 1, won: 0, status: "Aktive", time: "2026-03-01 12:01", module: "virtuals" },
-      ],
-      casinoSpins: [
-        { id: "c1", branch: "Tirana", player: "arlind", game: "Neon Reels", bet: 1, won: 0, time: "2026-03-01 10:11" },
-        { id: "c2", branch: "Tirana", player: "arlind", game: "Lucky Fruits", bet: 0.5, won: 12, time: "2026-03-01 10:18" },
-      ],
-      pokerHands: [
-        { id: "h1", player: "mysafir", table: "NL Hold'em 1/2", played: 20, won: 8, rake: 1.2, time: "2026-03-01 09:40" },
-      ],
-      support: [
-        { id: "s1", owner: "arlind", dept: "Support", title: "Mirësevini", last: "Faleminderit që u regjistruat", status: "E Mbyllur", created: "2026-02-20", replyAvg: "—" },
-      ],
+      tickets: [],
+      casinoSpins: [],
+      pokerHands: [],
+      support: [],
       logs: [
         { id: "l1", who: "manager", ip: "127.0.0.1", type: "LOGIN", action: "Hyrje", time: new Date(now - 3600000).toISOString(), detail: "Office login" },
-        { id: "l2", who: "arlind", ip: "127.0.0.1", type: "BET", action: "Vendos bast", time: new Date(now - 1800000).toISOString(), detail: "Ticket 10022" },
       ],
-      feeds: [
-        { id: "f1", time: "12:05", text: "Lojtari arlind vendosi bast 2.00 EUR" },
-        { id: "f2", time: "11:58", text: "Depozitë demo +10 EUR (arlind)" },
-        { id: "f3", time: "11:40", text: "Biletë fituese 10022" },
-      ],
-      cryptoTx: [
-        { id: "x1", player: "arlind", type: "Depozitë", asset: "USDT", amount: 50, status: "E Konfirmuar", time: "2026-02-28 16:00" },
-      ],
+      feeds: [],
+      cryptoTx: [],
       history: [
         { year: "2026", title: "Betona Office", text: "Paneli lokal i menaxhimit për sports, casino, virtuale, poker dhe suport." },
         { year: "2026", title: "Stories Admin", text: "Kontrolli i reklamave circular stories në player topbar." },
@@ -75,6 +58,12 @@ window.OfficeStore = (() => {
       if (next[k] == null) next[k] = base[k];
     }
     if (partial && partial.session) next.session = partial.session;
+    if (!partial || partial.seedVersion !== SEED_VERSION) {
+      LEGACY_SAMPLE_LISTS.forEach((k) => {
+        if (Array.isArray(next[k])) next[k] = next[k].filter((x) => !LEGACY_SAMPLE_IDS.has(x && x.id));
+      });
+      next.seedVersion = SEED_VERSION;
+    }
     return scrubSecrets(next);
   }
 

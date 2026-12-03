@@ -1,56 +1,32 @@
 /* Betona — mobile IA + working destinations mirrored from m-site IA */
 const Betona = (() => {
-  const KEY = "betona.session";
   const SLIP = "betona.slip";
   const SPORT_MAP = { "1": "Football", "2": "Basketball", "5": "Tennis" };
   const Demo = () => window.BetonaDemo;
+  let lastPlacedTicket = null;
 
   function escapeHtml(value) {
-    if (Demo()?.escapeHtml) return Demo().escapeHtml(value);
-    return String(value ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    return Demo().escapeHtml(value);
   }
 
   function sanitizeUsername(raw) {
-    if (Demo()?.sanitizeUsername) {
-      return Demo().sanitizeUsername(raw) || "player";
-    }
-    const cleaned = String(raw ?? "").trim().slice(0, 32).replace(/[^\w.\-@]/g, "");
-    return cleaned || "player";
+    return Demo().sanitizeUsername(raw);
+  }
+
+  function money(n) {
+    return `${Number(n || 0).toFixed(2)} EUR`;
+  }
+
+  function notify(opts) {
+    if (window.BetonaUI) window.BetonaUI.toast(opts);
   }
 
   function session() {
-    if (Demo()?.getSession) return Demo().getSession();
-    try {
-      const s = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (s && typeof s.user === "string") s.user = sanitizeUsername(s.user);
-      return s;
-    } catch { return null; }
-  }
-  function setSession(s) {
-    // Prefer shared backend; keep legacy write only as last resort
-    if (Demo() && s && s.user) {
-      const acc = Demo().listAccounts().find((a) => a.username === sanitizeUsername(s.user));
-      if (acc) {
-        localStorage.setItem(KEY, JSON.stringify({
-          user: acc.username,
-          balance: Number(acc.balance),
-          currency: acc.currency || "EUR",
-        }));
-        return;
-      }
-    }
-    if (s && s.user != null) s.user = sanitizeUsername(s.user);
-    localStorage.setItem(KEY, JSON.stringify(s));
+    return Demo().getSession();
   }
   function requireAuth() { if (!session()) location.href = "index.html"; }
   function logout() {
-    if (Demo()?.logout) Demo().logout();
-    else localStorage.removeItem(KEY);
+    Demo().logout();
     location.href = "index.html";
   }
 
@@ -78,13 +54,18 @@ const Betona = (() => {
     const s = session();
     if (s) {
       document.querySelectorAll("[data-slip-bal]").forEach((el) => {
-        el.textContent = `${Number(s.balance).toFixed(2)} EUR`;
+        el.textContent = money(s.balance);
       });
       document.querySelectorAll(".tb-account .bal-num").forEach((el) => {
         el.textContent = Number(s.balance).toFixed(2);
       });
       document.querySelectorAll("[data-bal-text]").forEach((el) => {
-        el.textContent = `${Number(s.balance).toFixed(2)} EUR`;
+        el.textContent = money(s.balance);
+      });
+      const open = Demo().listTickets({ player: s.user, status: "Aktive" }).length;
+      document.querySelectorAll("[data-open-n]").forEach((el) => {
+        el.textContent = String(open);
+        el.toggleAttribute("hidden", open === 0);
       });
     }
     document.body.style.paddingBottom = n > 0 ? "70px" : "";
@@ -124,15 +105,15 @@ const Betona = (() => {
   }
 
   function shellHtml(active) {
-    const s = session() || { user: "mysafir", balance: 0 };
+    const s = session() || { user: "—", balance: 0 };
     const bal = Number(s.balance).toFixed(2);
-    const userLabel = escapeHtml(s.user || "mysafir");
+    const userLabel = escapeHtml(s.user);
     return `
       <header class="topbar">
         <button type="button" class="tb-btn" data-open-drawer aria-label="Menu"><span data-icon="menu"></span> A-Z</button>
         <div class="story-stack" data-story-stack aria-label="Stories"></div>
         <a class="brand" href="home.html">BET<b>ONA</b></a>
-        <a class="tb-link ${active === "tickets" ? "active" : ""}" href="tickets.html">Bastet</a>
+        <a class="tb-link ${active === "tickets" ? "active" : ""}" href="tickets.html">Bastet<span class="tb-count" data-open-n hidden>0</span></a>
         <button type="button" class="tb-account" data-open-slip aria-label="Betslip">
           <span data-icon="person"></span>
           <span class="bal-num">${bal}</span>
@@ -320,95 +301,167 @@ const Betona = (() => {
     loadIconsThen(() => BetonaIcons.mountAll(document));
     renderSlip();
     syncChrome();
+    refreshOddActive();
+  }
+
+  const MIN_STAKE = 0.5;
+  const QUICK_STAKES = [2, 5, 10, 20];
+
+  function openBetsHtml(s) {
+    const open = s ? Demo().listTickets({ player: s.user, status: "Aktive" }) : [];
+    if (!open.length) return "";
+    return `
+      <section class="slip-open" data-slip-open>
+        <div class="slip-open-head">
+          <span>Bastet e hapura</span>
+          <span class="slip-open-n">${open.length}</span>
+        </div>
+        ${open.slice(0, 3).map((t) => `
+          <a class="slip-open-card" href="tickets.html#t-${escapeHtml(t.ticket)}">
+            <span class="soc-top"><b>#${escapeHtml(t.ticket)}</b><span class="badge warn">Aktive</span></span>
+            <span class="soc-ev">${escapeHtml((t.selections || []).map((x) => x.event).join(" · "))}</span>
+            <span class="soc-foot"><span>${money(t.stake)} · @${Number(t.odds).toFixed(2)}</span><span>→ ${money(t.potential)}</span></span>
+          </a>`).join("")}
+        <a class="btn-place slip-open-all" href="tickets.html">Shiko të gjitha biletat</a>
+      </section>`;
   }
 
   function renderSlip() {
     const root = document.querySelector("[data-slip-body]");
     if (!root) return;
+    const s = session();
     const slip = getSlip();
     if (!slip.length) {
+      const placed = lastPlacedTicket
+        ? `<div class="slip-placed" role="status">
+            <span class="slip-placed-ico" aria-hidden="true">✓</span>
+            <span>Bileta <b>#${escapeHtml(lastPlacedTicket.ticket)}</b> u vendos · ${money(lastPlacedTicket.stake)}</span>
+          </div>`
+        : "";
       root.innerHTML = `
+        ${placed}
         <div class="slip-empty">
           <div class="slip-brand">BET<span>ONA</span></div>
-          <p>Nuk ka baste në Betslip. Klikoni tek koeficientët për të vendosur bast.</p>
-          <div class="slip-or">Ose</div>
-          <button type="button" class="btn-place" data-load-reserved>Ngarko Bastet e Rezervuara</button>
-        </div>`;
-      root.querySelector("[data-load-reserved]")?.addEventListener("click", () => {
-        alert("Demo: nuk ka baste të rezervuara.");
-      });
+          <p>Betslip është bosh. Prekni një koeficient për të shtuar zgjedhje.</p>
+        </div>
+        ${openBetsHtml(s)}`;
       return;
     }
-    let total = 1;
-    slip.forEach((x) => { total *= x.odds; });
+
+    const total = slip.reduce((acc, x) => acc * (Number(x.odds) || 1), 1);
+    const balance = s ? Number(s.balance) : 0;
     root.innerHTML = `
       <div class="slip-tabs">
-        <button type="button" class="active">TEKE</button>
-        <button type="button">SHUMËFISH</button>
-        <button type="button">SISTEM</button>
+        <button type="button" class="${slip.length === 1 ? "active" : ""}">TEKE</button>
+        <button type="button" class="${slip.length > 1 ? "active" : ""}">SHUMËFISH</button>
+        <button type="button" disabled>SISTEM</button>
       </div>
-      ${slip.map((x) => `
-        <div class="slip-item">
-          <div class="sel">${escapeHtml(x.label)} @ ${Number(x.odds).toFixed(2)}</div>
-          <div class="ev">${escapeHtml(x.event)}</div>
-          <button class="btn-ghost" type="button" data-remove="${escapeHtml(x.id)}">Hiq</button>
-        </div>`).join("")}
-      <div class="stake-row">
-        <input type="number" min="0.5" step="0.5" value="5" data-stake inputmode="decimal" />
-        <span style="align-self:center;color:var(--muted)">EUR</span>
+      <div class="slip-items">
+        ${slip.map((x) => `
+          <div class="slip-item">
+            <div class="slip-item-row">
+              <div>
+                <div class="sel">${escapeHtml(x.label)} <span class="sel-odds">@ ${Number(x.odds).toFixed(2)}</span></div>
+                <div class="ev">${escapeHtml(x.event)}</div>
+              </div>
+              <button class="slip-remove" type="button" data-remove="${escapeHtml(x.id)}" aria-label="Hiq zgjedhjen">×</button>
+            </div>
+          </div>`).join("")}
       </div>
-      <div class="slip-total"><span>Totali kuotave</span><span>${total.toFixed(2)}</span></div>
-      <div class="slip-total"><span>Fitimi i mundshëm</span><span data-payout>—</span></div>
-      <button class="btn-place" type="button" data-place>Vendos bast</button>
+      <div class="slip-stake">
+        <label class="slip-stake-label" for="slipStake">Shuma (EUR)</label>
+        <div class="stake-row">
+          <input id="slipStake" type="number" min="${MIN_STAKE}" step="0.5" value="5" data-stake inputmode="decimal" />
+        </div>
+        <div class="stake-chips">
+          ${QUICK_STAKES.map((v) => `<button type="button" class="stake-chip" data-quick-stake="${v}">${v}</button>`).join("")}
+        </div>
+        <div class="slip-total"><span>Kuota totale</span><span>${total.toFixed(2)}</span></div>
+        <div class="slip-total"><span>Fitimi i mundshëm</span><span data-payout>—</span></div>
+        <div class="slip-total muted"><span>Bilanci</span><span>${money(balance)}</span></div>
+        <p class="slip-error" data-slip-error role="alert" hidden></p>
+        <button class="btn-place" type="button" data-place>Vendos bast</button>
+      </div>
+      ${openBetsHtml(s)}
     `;
     const stake = root.querySelector("[data-stake]");
     const payout = root.querySelector("[data-payout]");
-    const upd = () => { payout.textContent = (Number(stake.value || 0) * total).toFixed(2) + " EUR"; };
+    const errorEl = root.querySelector("[data-slip-error]");
+    const placeBtn = root.querySelector("[data-place]");
+    const showError = (msg) => {
+      errorEl.textContent = msg || "";
+      errorEl.hidden = !msg;
+    };
+    const upd = () => {
+      payout.textContent = money(Number(stake.value || 0) * total);
+      showError("");
+    };
     upd();
     stake.addEventListener("input", upd);
+    root.querySelectorAll("[data-quick-stake]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stake.value = btn.getAttribute("data-quick-stake");
+        upd();
+      });
+    });
     root.querySelectorAll("[data-remove]").forEach((btn) => {
       btn.addEventListener("click", () => {
         setSlip(getSlip().filter((x) => x.id !== btn.getAttribute("data-remove")));
         refreshOddActive();
       });
     });
-    root.querySelector("[data-place]")?.addEventListener("click", () => {
-      const s = session();
-      const stakeVal = Number(stake.value || 0);
-      if (!s) {
-        alert("Duhet të hyni në llogari.");
+    placeBtn.addEventListener("click", () => {
+      const current = session();
+      if (!current) {
         location.href = "index.html";
         return;
       }
-      if (!(stakeVal > 0)) {
-        alert("Shuma e pavlefshme.");
+      const stakeVal = Number(stake.value || 0);
+      if (!(stakeVal >= MIN_STAKE)) {
+        showError(`Shuma minimale është ${money(MIN_STAKE)}.`);
+        stake.focus();
         return;
       }
-      const slip = getSlip();
-      if (!slip.length) return;
-
-      if (Demo()?.placeBet) {
-        const res = Demo().placeBet({
-          player: s.user,
-          selections: slip,
-          stake: stakeVal,
-          module: "sports",
-        });
-        if (!res.ok) {
-          alert(res.error || "Bast i dështuar.");
-          syncChrome();
-          return;
-        }
-        alert(`Bast u vendos · Bileta ${res.ticket.ticket}\nStake ${stakeVal.toFixed(2)} EUR · Kuota ${res.ticket.odds}\nBilanci: ${Number(res.balance).toFixed(2)} EUR`);
-      } else {
-        s.balance = Math.max(0, Number((s.balance - stakeVal).toFixed(2)));
-        setSession(s);
-        alert("Demo: bast lokal (pa backend të përbashkët).");
+      if (stakeVal > Number(current.balance)) {
+        showError(`Bilanc i pamjaftueshëm. Keni ${money(current.balance)}.`);
+        stake.focus();
+        return;
       }
+      const selections = getSlip();
+      if (!selections.length) return;
+      placeBtn.disabled = true;
+      const res = Demo().placeBet({
+        player: current.user,
+        selections,
+        stake: stakeVal,
+        module: selections.every((x) => x.module === "virtuals") ? "virtuals" : "sports",
+      });
+      placeBtn.disabled = false;
+      if (!res.ok) {
+        showError(res.error);
+        syncChrome();
+        return;
+      }
+      lastPlacedTicket = res.ticket;
       setSlip([]);
       refreshOddActive();
-      syncChrome();
       closeSlip();
+      window.BetonaUI.dialog({
+        kind: "success",
+        title: "Basti u vendos",
+        message: `Bileta #${res.ticket.ticket} është e hapur te Bastet.`,
+        rows: [
+          ["Zgjedhje", String(res.ticket.bets)],
+          ["Shuma", money(res.ticket.stake)],
+          ["Kuota", Number(res.ticket.odds).toFixed(2)],
+          ["Fitimi i mundshëm", money(res.ticket.potential)],
+          ["Bilanci i ri", money(res.balance)],
+        ],
+        actions: [
+          { label: "Shiko biletat", href: "tickets.html", variant: "primary", testId: "view-tickets" },
+          { label: "Vazhdo bastet", value: "continue", testId: "continue" },
+        ],
+      });
     });
   }
 
@@ -450,15 +503,6 @@ const Betona = (() => {
     { league: "Premier League", home: "Tottenham", away: "Brentford", score: "2-1", when: "Dje" },
     { league: "Serie A", home: "Milan", away: "Roma", score: "1-1", when: "Dje" },
     { league: "Bundesliga", home: "Bayern", away: "Wolfsburg", score: "3-0", when: "Dje" },
-  ];
-
-  const MOCK_CASINO = [
-    { id: "mock-1", name: "Sizzling Hot", provider: "Demo", artworkUrl: "", embedUrl: null },
-    { id: "mock-2", name: "Book of Ra", provider: "Demo", artworkUrl: "", embedUrl: null },
-    { id: "mock-3", name: "Cash Fruits", provider: "Demo", artworkUrl: "", embedUrl: null },
-    { id: "mock-4", name: "Hot Scatter", provider: "Demo", artworkUrl: "", embedUrl: null },
-    { id: "mock-5", name: "Neon Reels", provider: "Demo", artworkUrl: "", embedUrl: null },
-    { id: "mock-6", name: "Crystal Mine", provider: "Demo", artworkUrl: "", embedUrl: null },
   ];
 
   async function loadSportsBundle(query) {
@@ -803,7 +847,6 @@ const Betona = (() => {
   }
 
   function openExternalDemo(game, url) {
-    const returnUrl = `${location.origin}/casino.html`;
     const win = window.open(url, "_blank", "noopener,noreferrer");
     closeGamePlayer();
     document.body.classList.add("game-open");
@@ -812,26 +855,20 @@ const Betona = (() => {
     wrap.setAttribute("data-game-player", "");
     wrap.innerHTML = `
       <div class="game-player-bar">
-        <button type="button" class="game-player-back" data-close-game>‹ Casino</button>
+        <button type="button" class="game-player-back" data-close-game>‹ Kazino</button>
         <strong>${escapeHtml(game.name || "Demo")}</strong>
-        <span class="game-player-note">Opened in new tab</span>
+        <span class="game-player-note">${win ? "Hapur në tab të ri" : "Popup u bllokua"}</span>
       </div>
       <div class="game-external-card">
-        <p><strong>${escapeHtml(game.name || "Demo")}</strong> opens in a new tab because this studio blocks iframe embedding.</p>
-        <p class="muted">Virtual credits only · return here when done.</p>
+        <p><strong>${escapeHtml(game.name || "Demo")}</strong> luhet në një tab të ri sepse studio nuk lejon ngulitjen.</p>
+        <p class="muted">Vetëm kredite virtuale · kthehu këtu kur të mbarosh.</p>
         <div class="game-external-actions">
-          <a class="btn-place" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open demo again</a>
-          <button type="button" class="btn-ghost" data-close-game>Back to Betona Casino</button>
+          <a class="btn-place" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Hap lojën në tab të ri</a>
+          <button type="button" class="btn-ghost" data-close-game>Kthehu te Kazino</button>
         </div>
-        <p class="muted" style="font-size:12px;margin-top:12px">Return URL: ${escapeHtml(returnUrl)}</p>
       </div>`;
     document.body.appendChild(wrap);
     wrap.querySelectorAll("[data-close-game]").forEach((btn) => btn.addEventListener("click", closeGamePlayer));
-    if (!win) {
-      // Popup blocked — keep the card with manual open link
-      const note = wrap.querySelector(".game-player-note");
-      if (note) note.textContent = "Popup blocked — use Open demo again";
-    }
   }
 
   function openGamePlayer(game, url, opts) {
@@ -840,6 +877,7 @@ const Betona = (() => {
       openExternalDemo(game, url);
       return;
     }
+    const sameOrigin = new URL(url, location.href).origin === location.origin;
     closeGamePlayer();
     document.body.classList.add("game-open");
     const wrap = document.createElement("div");
@@ -847,9 +885,11 @@ const Betona = (() => {
     wrap.setAttribute("data-game-player", "");
     wrap.innerHTML = `
       <div class="game-player-bar">
-        <button type="button" class="game-player-back" data-close-game>‹ Casino</button>
+        <button type="button" class="game-player-back" data-close-game>‹ Kazino</button>
         <strong>${escapeHtml(game.name || "Demo")}</strong>
-        <span class="game-player-note">Demo · no real money</span>
+        ${sameOrigin
+          ? `<span class="game-player-note">Kredite virtuale</span>`
+          : `<button type="button" class="game-player-tab" data-open-tab>Tab i ri ↗</button>`}
       </div>
       <div class="game-player-frame-wrap">
         <iframe
@@ -861,22 +901,39 @@ const Betona = (() => {
           data-game-frame
         ></iframe>
         <div class="game-frame-fallback" data-frame-fallback hidden>
-          <p>If the game stays blank, this provider may block embedding.</p>
-          <button type="button" class="btn-place" data-open-tab>Open playable demo in new tab</button>
+          <p>Loja po vonon të ngarkohet. Mund ta hapësh në një tab të ri.</p>
+          <button type="button" class="btn-place" data-open-tab>Hap në tab të ri</button>
         </div>
-      </div>
-      <div class="game-player-tools">
-        <button type="button" class="btn-ghost" data-open-tab>New tab</button>
       </div>`;
     document.body.appendChild(wrap);
     wrap.querySelector("[data-close-game]")?.addEventListener("click", closeGamePlayer);
-    const openTab = () => openExternalDemo(game, url);
-    wrap.querySelectorAll("[data-open-tab]").forEach((btn) => btn.addEventListener("click", openTab));
-    // If still blank after a few seconds, surface the fallback (X-Frame / studio block)
+    wrap.querySelectorAll("[data-open-tab]").forEach((btn) => btn.addEventListener("click", () => openExternalDemo(game, url)));
+    if (sameOrigin) return;
+    let loaded = false;
+    wrap.querySelector("[data-game-frame]")?.addEventListener("load", () => { loaded = true; }, { once: true });
     setTimeout(() => {
       const fb = wrap.querySelector("[data-frame-fallback]");
-      if (fb && document.body.contains(wrap)) fb.hidden = false;
-    }, 3500);
+      if (!loaded && fb && document.body.contains(wrap)) fb.hidden = false;
+    }, 8000);
+  }
+
+  const TILE_PALETTES = [
+    ["#2f5a38", "#162418"],
+    ["#5a4a2a", "#221c10"],
+    ["#2a4a5a", "#101c22"],
+    ["#5a2f3c", "#221016"],
+    ["#3e3a5e", "#16142a"],
+  ];
+
+  function tileFallbackArt(game) {
+    const name = String(game.name || "Casino");
+    let h = 0;
+    for (let i = 0; i < name.length; i += 1) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    const [a, b] = TILE_PALETTES[h % TILE_PALETTES.length];
+    return `<span class="game-tile-fallback" style="background:linear-gradient(150deg, ${a}, ${b})">
+      <span class="gtf-suits" aria-hidden="true">♠ ♥ ♦ ♣</span>
+      <span class="gtf-name">${escapeHtml(name)}</span>
+    </span>`;
   }
 
   async function renderCasino() {
@@ -890,39 +947,38 @@ const Betona = (() => {
       catch (err) { bundle = { mode: "mock", games: null, error: String(err) }; }
     }
 
-    const games = bundle.mode === "demo" && bundle.games?.length ? bundle.games : MOCK_CASINO;
+    const games = bundle.games || [];
     const banner = ensureFeedBanner();
     paintAttribution(
       banner,
-      bundle.mode === "demo" ? bundle.attribution : [],
-      bundle.mode === "demo"
-        ? `${games.length} demo games · virtual credits only`
-        : "Mock tiles (demo casino feed unavailable)",
+      bundle.mode !== "mock" ? bundle.attribution : [],
+      bundle.mode !== "mock"
+        ? `${games.length} lojëra demo · vetëm kredite virtuale`
+        : "Lojëra lokale (feed-i i kazinosë i padisponueshëm)",
     );
 
     const tabs = document.querySelector("[data-casino-tabs]");
-    if (tabs && bundle.mode === "demo") {
-      const slots = games.filter((g) => String(g.category).toLowerCase() === "slot" || g.source === "exactplay").length;
+    if (tabs && games.length) {
+      const count = (src) => games.filter((g) => g.source === src).length;
+      const slots = games.filter((g) => String(g.category).toLowerCase() === "slot" || g.source === "exactplay" || g.source === "local").length;
       tabs.innerHTML = `
-        <a class="active" href="#" data-casino-filter="all">All (${games.length})</a>
+        <a class="active" href="#" data-casino-filter="all">Të gjitha (${games.length})</a>
         <a href="#" data-casino-filter="slots">Slots (${slots})</a>
-        <a href="#" data-casino-filter="local">Local</a>
-        <a href="#" data-casino-filter="luelon">Luelon</a>
-        <a href="#" data-casino-filter="exactplay">Exactplay</a>`;
+        <a href="#" data-casino-filter="local">Betona (${count("local")})</a>
+        ${count("luelon") ? `<a href="#" data-casino-filter="luelon">Luelon (${count("luelon")})</a>` : ""}
+        ${count("exactplay") ? `<a href="#" data-casino-filter="exactplay">Exactplay (${count("exactplay")})</a>` : ""}`;
     }
 
     const paint = (filter) => {
       let list = games;
       if (filter === "slots") {
         list = games.filter((g) => String(g.category).toLowerCase() === "slot" || g.source === "exactplay" || g.source === "local");
-      } else if (filter === "local") list = games.filter((g) => g.source === "local");
-      else if (filter === "luelon") list = games.filter((g) => g.source === "luelon");
-      else if (filter === "exactplay") list = games.filter((g) => g.source === "exactplay");
+      } else if (filter && filter !== "all") list = games.filter((g) => g.source === filter);
       grid.innerHTML = list.map((g) => {
         const art = g.artworkUrl
-          ? `<img src="${escapeHtml(g.artworkUrl)}" alt="" loading="lazy" width="160" height="110" />`
-          : `<span class="game-tile-fallback">${escapeHtml((g.name || "?").slice(0, 1))}</span>`;
-        const playable = Boolean(g.embedUrl || g.playUrl);
+          ? `<img src="${escapeHtml(g.artworkUrl)}" alt="" loading="lazy" width="240" height="160" />`
+          : tileFallbackArt(g);
+        const playable = Boolean(g.launchUrl || g.embedUrl || g.playUrl);
         return `<button type="button" class="game-tile ${playable ? "playable" : ""}" data-game-id="${escapeHtml(g.id)}" ${playable ? "" : "disabled"}>
           <span class="game-tile-art">${art}</span>
           <span class="game-tile-meta">
@@ -932,16 +988,20 @@ const Betona = (() => {
         </button>`;
       }).join("") || `<div class="empty-bar" style="grid-column:1/-1">Nuk ka lojëra</div>`;
 
+      grid.querySelectorAll(".game-tile-art img").forEach((img) => {
+        img.addEventListener("error", () => {
+          const tile = img.closest("[data-game-id]");
+          const game = games.find((g) => g.id === tile?.getAttribute("data-game-id"));
+          img.replaceWith(document.createRange().createContextualFragment(tileFallbackArt(game || { name: "" })));
+        }, { once: true });
+      });
+
       grid.querySelectorAll("[data-game-id]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-game-id");
-          if (!window.BetonaCasinoApi?.launchGame) {
-            alert("Demo tile — no launcher in mock mode.");
-            return;
-          }
           const launch = await window.BetonaCasinoApi.launchGame(id);
           if (!launch.url) {
-            alert(launch.error || "Demo launcher unavailable.");
+            notify({ kind: "error", title: "Loja nuk u hap", message: launch.error || "Provo një lojë tjetër." });
             return;
           }
           openGamePlayer(launch.game || { name: id }, launch.url, {
@@ -962,159 +1022,244 @@ const Betona = (() => {
     });
 
     const providerBar = document.querySelector("[data-provider-bar]");
-    if (providerBar && bundle.mode === "demo") {
-      providerBar.textContent = `Providers — Luelon Play + Exactplay demos ▾`;
+    if (providerBar && bundle.mode !== "mock") {
+      providerBar.textContent = "Ofruesit — Betona · Luelon Play · Exactplay";
     }
+  }
+
+  function bindFormError(form) {
+    const el = form.querySelector("[data-form-error]");
+    const show = (msg) => {
+      if (!el) return;
+      el.textContent = msg || "";
+      el.hidden = !msg;
+    };
+    form.addEventListener("input", () => show(""));
+    return show;
   }
 
   function initLogin() {
     const form = document.querySelector("#loginForm");
     const regForm = document.querySelector("#registerForm");
-    if (session()) location.href = "home.html";
+    if (session()) {
+      location.href = "home.html";
+      return;
+    }
 
-    form?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const user = form.user.value;
-      const pass = form.pass.value;
-      if (Demo()?.login) {
-        const res = Demo().login({ username: user, password: pass });
+    const showTab = (tab) => {
+      document.querySelectorAll("[data-auth-tab]").forEach((b) => {
+        const on = b.getAttribute("data-auth-tab") === tab;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      form?.toggleAttribute("hidden", tab !== "login");
+      regForm?.toggleAttribute("hidden", tab !== "register");
+      (tab === "login" ? form : regForm)?.querySelector("input")?.focus();
+    };
+    document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => showTab(btn.getAttribute("data-auth-tab")));
+    });
+    document.querySelectorAll("[data-auth-switch]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        showTab(a.getAttribute("data-auth-switch"));
+      });
+    });
+    if (location.hash === "#register") showTab("register");
+
+    if (form) {
+      const showError = bindFormError(form);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const res = Demo().login({ username: form.user.value, password: form.pass.value });
         if (!res.ok) {
-          alert(res.error || "Login failed");
+          showError(res.error);
+          form.pass.select();
           return;
         }
-      } else {
-        setSession({ user: sanitizeUsername(user), balance: 25 });
-      }
-      setSlip([]);
-      location.href = "home.html";
-    });
-
-    regForm?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!Demo()?.register) {
-        alert("Shared backend unavailable.");
-        return;
-      }
-      const res = Demo().register({
-        username: regForm.user.value,
-        password: regForm.pass.value,
-        name: regForm.name?.value || regForm.user.value,
+        setSlip([]);
+        location.href = "home.html";
       });
-      if (!res.ok) {
-        alert(res.error || "Register failed");
-        return;
-      }
-      setSlip([]);
-      location.href = "home.html";
-    });
+    }
 
-    document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.getAttribute("data-auth-tab");
-        document.querySelectorAll("[data-auth-tab]").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelector("#loginForm")?.toggleAttribute("hidden", tab !== "login");
-        document.querySelector("#registerForm")?.toggleAttribute("hidden", tab !== "register");
+    if (regForm) {
+      const showError = bindFormError(regForm);
+      regForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!regForm.adult.checked) {
+          showError("Konfirmo që je mbi 18 vjeç për të vazhduar.");
+          return;
+        }
+        if (regForm.pass.value !== regForm.pass2.value) {
+          showError("Fjalëkalimet nuk përputhen.");
+          regForm.pass2.focus();
+          return;
+        }
+        const res = Demo().register({
+          username: regForm.user.value,
+          password: regForm.pass.value,
+          name: regForm.name.value,
+        });
+        if (!res.ok) {
+          showError(res.error);
+          return;
+        }
+        setSlip([]);
+        location.href = "home.html";
       });
-    });
+    }
   }
 
   function moneyAction(kind) {
     const form = document.querySelector("[data-money-form]");
     if (!form) return;
+    const showError = bindFormError(form);
+    const submit = form.querySelector("[type=submit]");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const amount = Number(form.amount.value || 0);
       const s = session();
-      if (!s || amount <= 0) return;
-      if (Demo()) {
-        const res = kind === "deposit"
-          ? Demo().deposit(s.user, amount, { source: "player", note: "Player deposit" })
-          : Demo().withdraw(s.user, amount, { source: "player", note: "Player withdraw" });
-        if (!res.ok) {
-          alert(res.error || "Transaction failed");
-          syncChrome();
-          return;
-        }
-        syncChrome();
-        alert(`${kind === "deposit" ? "Depozitë" : "Tërheqje"} ${amount.toFixed(2)} EUR · Bilanci ${Number(res.balance).toFixed(2)} EUR`);
-      } else {
-        if (kind === "deposit") s.balance = Number((s.balance + amount).toFixed(2));
-        else s.balance = Math.max(0, Number((s.balance - amount).toFixed(2)));
-        setSession(s);
-        syncChrome();
-        alert(`Demo: ${kind === "deposit" ? "depozitë" : "tërheqje"} ${amount.toFixed(2)} EUR`);
+      if (!s) {
+        location.href = "index.html";
+        return;
       }
+      const amount = Number(form.amount.value || 0);
+      if (!(amount > 0)) {
+        showError("Shuma e pavlefshme.");
+        return;
+      }
+      submit.disabled = true;
+      const res = kind === "deposit"
+        ? Demo().deposit(s.user, amount, { source: "player", note: "Depozitë nga lojtari" })
+        : Demo().withdraw(s.user, amount, { source: "player", note: "Tërheqje nga lojtari" });
+      submit.disabled = false;
+      syncChrome();
+      if (!res.ok) {
+        showError(res.error);
+        return;
+      }
+      notify({
+        kind: "success",
+        title: kind === "deposit" ? "Depozita u krye" : "Tërheqja u krye",
+        message: `${money(res.amount)} · Bilanci ${money(res.balance)}`,
+        action: { label: "Transaksionet", href: "transactions.html" },
+      });
       form.reset();
     });
+  }
+
+  const TICKET_STATUS = {
+    Aktive: { label: "Aktive", cls: "warn" },
+    Fituese: { label: "Fituese", cls: "ok" },
+    Humbur: { label: "Humbur", cls: "bad" },
+    Anuluar: { label: "Anuluar", cls: "" },
+  };
+  const MODULE_LABEL = { sports: "Sport", virtuals: "Virtuale", casino: "Kazino" };
+
+  function ticketCardHtml(t) {
+    const st = TICKET_STATUS[t.status] || { label: t.status, cls: "" };
+    const sels = (t.selections || [])
+      .map((x) => `<div class="ticket-sel"><span>${escapeHtml(x.event)}</span><b>${escapeHtml(x.label)} @ ${Number(x.odds).toFixed(2)}</b></div>`)
+      .join("");
+    let result;
+    if (t.status === "Fituese") result = ["Fitim", money(t.won), "ticket-won"];
+    else if (t.status === "Anuluar") result = ["Rimbursim", money(t.stake), ""];
+    else if (t.status === "Humbur") result = ["Fitim", money(0), ""];
+    else result = ["Fitimi i mundshëm", money(t.potential), ""];
+    return `<article class="ticket-card" id="t-${escapeHtml(t.ticket)}" data-ticket="${escapeHtml(t.ticket)}">
+        <div class="ticket-top">
+          <strong>#${escapeHtml(t.ticket)}</strong>
+          <span class="badge ${st.cls}">${escapeHtml(st.label)}</span>
+        </div>
+        <div class="ticket-meta">${escapeHtml(t.timeDisplay || t.time)} · ${escapeHtml(MODULE_LABEL[t.module] || t.module)}</div>
+        ${sels}
+        <div class="ticket-stats">
+          <div><span>Shuma</span><b>${money(t.stake)}</b></div>
+          <div><span>Kuota</span><b>${Number(t.odds).toFixed(2)}</b></div>
+          <div><span>${result[0]}</span><b class="${result[2]}">${result[1]}</b></div>
+        </div>
+      </article>`;
   }
 
   function renderTickets() {
     const root = document.querySelector("[data-tickets-list]");
     if (!root) return;
-    const s = session();
-    const list = Demo()?.listTickets
-      ? Demo().listTickets({ player: s?.user })
-      : [];
-    if (!list.length) {
-      root.innerHTML = `<div class="empty-bar">Nuk ka të dhëna!</div>`;
-      return;
-    }
-    root.innerHTML = list.map((t) => {
-      const statusClass = t.status === "Fituese" ? "ok" : t.status === "Aktive" ? "warn" : "";
-      const sels = (t.selections || [])
-        .map((x) => `<div class="ticket-sel">${escapeHtml(x.event)} · <b>${escapeHtml(x.label)}</b> @ ${Number(x.odds).toFixed(2)}</div>`)
-        .join("");
-      return `<article class="ticket-card">
-        <div class="ticket-top">
-          <strong>#${escapeHtml(t.ticket)}</strong>
-          <span class="badge ${statusClass}">${escapeHtml(t.status)}</span>
-        </div>
-        <div class="ticket-meta">${escapeHtml(t.timeDisplay || t.time)} · ${escapeHtml(t.module || "sports")}</div>
-        ${sels}
-        <div class="ticket-foot">
-          <span>Stake ${Number(t.stake).toFixed(2)} · Kuota ${Number(t.odds).toFixed(2)}</span>
-          <span>${t.status === "Fituese" ? "Fitim " + Number(t.won).toFixed(2) : "Mundshëm " + Number(t.potential || 0).toFixed(2)} EUR</span>
-        </div>
-      </article>`;
-    }).join("");
+    let filter = "all";
+    const chips = document.querySelectorAll("[data-ticket-filter]");
+    const paint = () => {
+      const s = session();
+      const all = s ? Demo().listTickets({ player: s.user }) : [];
+      chips.forEach((chip) => {
+        const f = chip.getAttribute("data-ticket-filter");
+        const n = f === "all" ? all.length : all.filter((t) => t.status === f).length;
+        chip.querySelector("[data-n]")?.replaceChildren(String(n));
+        chip.classList.toggle("active", f === filter);
+        chip.setAttribute("aria-pressed", String(f === filter));
+      });
+      const list = filter === "all" ? all : all.filter((t) => t.status === filter);
+      if (!list.length) {
+        root.innerHTML = `<div class="empty-state">
+          <p>${all.length ? "Nuk ka bileta me këtë gjendje." : "Ende nuk keni vendosur baste."}</p>
+          ${all.length ? "" : `<a class="btn-place" href="sports.html">Shko te Sporti</a>`}
+        </div>`;
+        return;
+      }
+      root.innerHTML = list.map(ticketCardHtml).join("");
+      const target = location.hash.startsWith("#t-") ? root.querySelector(location.hash) : null;
+      if (target) {
+        target.classList.add("highlight");
+        target.scrollIntoView({ block: "center" });
+      }
+    };
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        filter = chip.getAttribute("data-ticket-filter");
+        paint();
+      });
+    });
+    paint();
+    Demo().onChange(paint);
   }
 
   function renderTransactions() {
     const root = document.querySelector("[data-tx-list]");
     if (!root) return;
-    const s = session();
-    const list = Demo()?.listTransactions
-      ? Demo().listTransactions({ player: s?.user })
-      : [];
-    if (!list.length) {
-      root.innerHTML = `<div class="empty-bar">Nuk ka të dhëna!</div>`;
-      return;
-    }
-    root.innerHTML = list.map((t) => {
-      const signed = t.signedAmount != null ? Number(t.signedAmount) : (t.type === "Tërheqje" || t.type === "Bast" ? -Number(t.amount) : Number(t.amount));
-      const sign = signed >= 0 ? "+" : "−";
-      return `<div class="tx-row">
-        <div>
-          <div class="names">${escapeHtml(t.type)}</div>
-          <div class="league">${escapeHtml(t.timeDisplay || t.time)} · ${escapeHtml(t.note || "")}</div>
-        </div>
-        <div style="text-align:right">
-          <strong style="color:${signed >= 0 ? "#8fbf8f" : "#d09090"}">${sign}${Math.abs(signed).toFixed(2)}</strong>
-          <div class="league">Bal ${Number(t.balanceAfter).toFixed(2)}</div>
-        </div>
-      </div>`;
-    }).join("");
+    const paint = () => {
+      const s = session();
+      const list = s ? Demo().listTransactions({ player: s.user }) : [];
+      if (!list.length) {
+        root.innerHTML = `<div class="empty-state"><p>Nuk ka transaksione ende.</p></div>`;
+        return;
+      }
+      root.innerHTML = list.map((t) => {
+        const signed = Number(t.signedAmount || 0);
+        const sign = signed > 0 ? "+" : signed < 0 ? "−" : "";
+        const cls = signed > 0 ? "pos" : signed < 0 ? "neg" : "";
+        return `<div class="tx-row">
+          <div>
+            <div class="names">${escapeHtml(t.type)}</div>
+            <div class="league">${escapeHtml(t.timeDisplay || t.time)}${t.note ? " · " + escapeHtml(t.note) : ""}</div>
+          </div>
+          <div class="tx-amt">
+            <strong class="${cls}">${sign}${Math.abs(signed).toFixed(2)}</strong>
+            <div class="league">Bilanci ${Number(t.balanceAfter).toFixed(2)}</div>
+          </div>
+        </div>`;
+      }).join("");
+    };
+    paint();
+    Demo().onChange(paint);
   }
 
   // Keep chrome balance fresh across Office ↔ player tabs
-  if (Demo()?.onChange) {
-    Demo().onChange(() => syncChrome());
-  }
+  Demo().onChange(() => {
+    syncChrome();
+    if (!getSlip().length) renderSlip();
+  });
 
   const api = {
     requireAuth, renderHeader, renderHome, renderSports, renderLive, renderResults,
     renderCasino, renderTickets, renderTransactions, initLogin, moneyAction,
-    session, escapeHtml, sanitizeUsername, logout,
+    session, escapeHtml, sanitizeUsername, logout, toggleOdd, openSlip, getSlip,
   };
   // Expose on window — top-level const is not a window property
   globalThis.Betona = api;
