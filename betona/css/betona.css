@@ -1215,6 +1215,19 @@ button { -webkit-tap-highlight-color: transparent; }
   color: #666;
   font-size: 12px;
 }
+.feed-banner {
+  margin: 0;
+  padding: 6px 12px;
+  background: #2a332a;
+  border-bottom: 1px solid var(--line);
+  color: #9bb39a;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.feed-banner a {
+  color: var(--accent-soft, #8fbf8a);
+  text-decoration: underline;
+}
 .game-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1225,12 +1238,94 @@ button { -webkit-tap-highlight-color: transparent; }
   background: var(--bg3);
   border: 1px solid var(--line);
   border-radius: 8px;
-  min-height: 90px;
-  padding: 12px;
+  min-height: 120px;
+  padding: 0;
   display: grid;
-  align-content: end;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
   font-weight: 700;
   font-size: 13px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+.game-tile:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.game-tile.playable:active {
+  transform: scale(0.98);
+}
+.game-tile-art {
+  display: grid;
+  place-items: center;
+  min-height: 88px;
+  background: linear-gradient(160deg, #2c332c, #1a1d1a);
+}
+.game-tile-art img {
+  width: 100%;
+  height: 100%;
+  max-height: 110px;
+  object-fit: cover;
+  display: block;
+}
+.game-tile-fallback {
+  font-size: 28px;
+  color: #6f856f;
+}
+.game-tile-meta {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px 10px;
+}
+.game-tile-name {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.game-tile-prov {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted, #888);
+}
+.game-player {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #0d0f0d;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.game-player-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  background: #1f3a24;
+  color: #e8f0e8;
+}
+.game-player-back {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.game-player-note {
+  font-size: 11px;
+  opacity: 0.8;
+}
+.game-player iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+body.game-open {
+  overflow: hidden;
 }
 .help-block {
   margin: 10px;

@@ -1,16 +1,28 @@
 /**
- * Betona API config — no competitor hubs.
- * Set window.BETONA_API before app scripts, or edit defaults after you have contracts.
+ * Betona API config — free/public demo feeds only (no competitor hubs).
+ * Override with window.BETONA_API before these scripts if needed.
+ * mode: "demo" tries public CORS feeds, then falls back to local mock data.
  */
 (function (global) {
   const defaults = {
-    mode: "mock", // "mock" | "live"
-    sportsBaseUrl: "", // e.g. your licensed sports module origin
-    casinoBaseUrl: "",
+    mode: "demo", // "mock" | "demo" | "live"
+    sportsBaseUrl: "https://tipsaudit.com/api/v1",
+    sportsScoresUrl: "https://asianscore.com/api/scores",
+    casinoBaseUrl: "https://luelonplay.com/demo-api/v1",
+    casinoExactplayCatalogUrl: "/data/exactplay-demo.json",
     virtualsBaseUrl: "",
     walletBaseUrl: "",
-    // Optional SignalR / websocket hub for live odds — only after licence
     liveHubUrl: "",
+    attribution: {
+      sports: [
+        { name: "TipsAudit", url: "https://tipsaudit.com", text: "Data: TipsAudit" },
+        { name: "AsianScore", url: "https://asianscore.com", text: "Scores: AsianScore" },
+      ],
+      casino: [
+        { name: "Luelon Play", url: "https://luelonplay.com/developers/", text: "Demo slots: Luelon Play" },
+        { name: "Exactplay", url: "https://gameserver.exactplay.com/", text: "Demo catalog: Exactplay" },
+      ],
+    },
   };
 
   const fromWindow =

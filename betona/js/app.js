@@ -408,6 +408,58 @@ const Betona = (() => {
     { league: "Bundesliga", home: "Bayern", away: "Wolfsburg", score: "3-0", when: "Dje" },
   ];
 
+  const MOCK_CASINO = [
+    { id: "mock-1", name: "Sizzling Hot", provider: "Demo", artworkUrl: "", embedUrl: null },
+    { id: "mock-2", name: "Book of Ra", provider: "Demo", artworkUrl: "", embedUrl: null },
+    { id: "mock-3", name: "Cash Fruits", provider: "Demo", artworkUrl: "", embedUrl: null },
+    { id: "mock-4", name: "Hot Scatter", provider: "Demo", artworkUrl: "", embedUrl: null },
+    { id: "mock-5", name: "Neon Reels", provider: "Demo", artworkUrl: "", embedUrl: null },
+    { id: "mock-6", name: "Crystal Mine", provider: "Demo", artworkUrl: "", embedUrl: null },
+  ];
+
+  async function loadSportsBundle(query) {
+    if (!window.BetonaSportsApi || typeof window.BetonaSportsApi.listMatches !== "function") {
+      return { mode: "mock", upcoming: null, live: null, results: null };
+    }
+    try {
+      return await window.BetonaSportsApi.listMatches(query || {});
+    } catch (err) {
+      return { mode: "mock", upcoming: null, live: null, results: null, error: String(err) };
+    }
+  }
+
+  function paintAttribution(target, items, extra) {
+    if (!target) return;
+    const bits = (items || []).map((a) => {
+      const text = escapeHtml(a.text || a.name || "Source");
+      if (a.url) {
+        return `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer nofollow">${text}</a>`;
+      }
+      return text;
+    });
+    if (extra) bits.push(escapeHtml(extra));
+    if (!bits.length) {
+      target.hidden = true;
+      target.innerHTML = "";
+      return;
+    }
+    target.hidden = false;
+    target.innerHTML = bits.join(" · ");
+  }
+
+  function ensureFeedBanner() {
+    let el = document.querySelector("[data-feed-banner]");
+    if (el) return el;
+    el = document.createElement("div");
+    el.className = "feed-banner";
+    el.setAttribute("data-feed-banner", "");
+    el.hidden = true;
+    const shell = document.querySelector("[data-shell]");
+    if (shell && shell.nextSibling) shell.parentNode.insertBefore(el, shell.nextSibling);
+    else document.body.prepend(el);
+    return el;
+  }
+
   function wireOdds(root) {
     root.querySelectorAll("[data-odd-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -442,17 +494,38 @@ const Betona = (() => {
     return m ? m[1] : null;
   }
 
-  function renderHome() {
+  async function renderHome() {
+    const banner = ensureFeedBanner();
+    banner.hidden = false;
+    banner.textContent = "Duke ngarkuar kuotat demo…";
+
+    const feed = await loadSportsBundle({});
+    const upcoming = feed.mode === "demo" && feed.upcoming?.length ? feed.upcoming : UPCOMING;
+    const liveList = feed.mode === "demo" && feed.live?.length ? feed.live : LIVE;
+    const usingDemo = feed.mode === "demo" && (feed.upcoming?.length || feed.live?.length);
+    paintAttribution(
+      banner,
+      usingDemo ? feed.attribution : [],
+      usingDemo
+        ? `Demo feed · ${feed.upcoming?.length || 0} ndeshje`
+        : "Mock lokal (demo feed i padisponueshëm)",
+    );
+
     const car = document.querySelector("[data-carousel]");
     if (car) {
-      const epl = UPCOMING.filter((m) => m.league.includes("Premier"));
+      const featured = upcoming
+        .filter((m) => /premier|epl|england/i.test(m.league) || m.sport === "1")
+        .slice(0, 4);
+      const epl = featured.length ? featured : upcoming.slice(0, 4);
+      const bar = car.closest(".section-wrap")?.querySelector(".section-bar span");
+      if (bar) bar.textContent = `${epl[0]?.league || "Football"} (${epl.length})`;
       car.innerHTML = epl.map((m) => {
         const event = `${m.home} vs ${m.away}`;
         return `<article class="match-mini">
-          <div class="when">${m.when}</div>
-          <div class="teams">${m.home}<br>${m.away}</div>
+          <div class="when">${escapeHtml(m.when)}</div>
+          <div class="teams">${escapeHtml(m.home)}<br>${escapeHtml(m.away)}</div>
           <div class="odds-row">
-            ${m.odds.map((o) => `<button type="button" class="odd-btn" data-odd-id="${o.id}" data-label="${o.label}" data-odds="${o.odds}" data-event="${event}">${o.label}<strong>${o.odds.toFixed(2)}</strong></button>`).join("")}
+            ${m.odds.map((o) => `<button type="button" class="odd-btn" data-odd-id="${escapeHtml(o.id)}" data-label="${escapeHtml(o.label)}" data-odds="${o.odds}" data-event="${escapeHtml(event)}">${escapeHtml(o.label)}<strong>${o.odds.toFixed(2)}</strong></button>`).join("")}
           </div>
         </article>`;
       }).join("");
@@ -461,12 +534,16 @@ const Betona = (() => {
 
     const live = document.querySelector("[data-live-table]");
     if (live) {
+      const rows = liveList.slice(0, 3);
+      const liveBar = live.closest(".section-wrap")?.querySelector(".section-bar span");
+      if (liveBar) liveBar.textContent = `LIVE NË LOJË (${rows.length})`;
       live.innerHTML = `<div class="table-head"><span></span><span>1</span><span>X</span><span>2</span></div>` +
-        LIVE.slice(0, 3).map((m) => {
+        rows.map((m) => {
           const event = `${m.home} vs ${m.away}`;
+          const labels = marketLabels(m.sport);
           return `<div class="table-row live">
-            <div class="meta"><div class="league">● ${m.league} · ${m.clock} · ${m.score}</div><div class="names">${m.home} — ${m.away}</div></div>
-            ${oddCells(event, m.odds)}
+            <div class="meta"><div class="league">● ${escapeHtml(m.league)} · ${escapeHtml(m.clock || m.when || "")} · ${escapeHtml(m.score || "")}</div><div class="names">${escapeHtml(m.home)} — ${escapeHtml(m.away)}</div></div>
+            ${oddCells(escapeHtml(event), m.odds, labels)}
           </div>`;
         }).join("");
       wireOdds(live);
@@ -474,12 +551,14 @@ const Betona = (() => {
 
     const up = document.querySelector("[data-up-table]");
     if (up) {
+      const rows = upcoming.slice(0, 12);
       up.innerHTML = `<div class="table-head"><span></span><span>1</span><span>X</span><span>2</span></div>` +
-        UPCOMING.map((m) => {
+        rows.map((m) => {
           const event = `${m.home} vs ${m.away}`;
+          const labels = marketLabels(m.sport);
           return `<div class="table-row">
-            <div class="meta"><div class="league">${m.league} · ${m.when}</div><div class="names">${m.home} — ${m.away}</div></div>
-            ${oddCells(event, m.odds)}
+            <div class="meta"><div class="league">${escapeHtml(m.league)} · ${escapeHtml(m.when)}</div><div class="names">${escapeHtml(m.home)} — ${escapeHtml(m.away)}</div></div>
+            ${oddCells(escapeHtml(event), m.odds, labels)}
           </div>`;
         }).join("");
       wireOdds(up);
@@ -501,16 +580,18 @@ const Betona = (() => {
       return `
       <div class="section-wrap">
         <div class="section-bar">
-          <span>${league} (${list.length})</span>
+          <span>${escapeHtml(league)} (${list.length})</span>
           <span class="market-bar"><select aria-label="Tregu"><option>${market}</option><option>Handicap</option><option>Total</option></select></span>
         </div>
         <div class="table-head ${two ? "cols-2" : ""}">${head}</div>
         ${list.map((m) => {
           const event = `${m.home} vs ${m.away}`;
-          const sub = liveMode ? `● LIVE ${m.clock} ${m.score}` : m.when;
+          const sub = liveMode
+            ? `● LIVE ${escapeHtml(m.clock || "")} ${escapeHtml(m.score || "")}`
+            : escapeHtml(m.when || "");
           return `<div class="table-row ${two ? "cols-2" : ""} ${liveMode ? "live" : ""}">
-            <div class="meta"><div class="league">${sub}</div><div class="names">${m.home} — ${m.away}</div></div>
-            ${oddCells(event, m.odds, labels)}
+            <div class="meta"><div class="league">${sub}</div><div class="names">${escapeHtml(m.home)} — ${escapeHtml(m.away)}</div></div>
+            ${oddCells(escapeHtml(event), m.odds, labels)}
           </div>`;
         }).join("")}
       </div>`;
@@ -556,15 +637,36 @@ const Betona = (() => {
     return list;
   }
 
-  function renderSports() {
+  async function renderSports() {
     const root = document.querySelector("[data-sports-list]");
     if (!root) return;
     const sport = sportFromHash();
     const title = document.querySelector("[data-sports-title]");
+    if (title) title.textContent = "Ndeshjet Kryesore";
+    root.innerHTML = `<div class="empty-bar">Duke ngarkuar ndeshjet…</div>`;
+
+    const feed = await loadSportsBundle(sport ? { sport } : {});
     let base = UPCOMING;
     if (sport) base = UPCOMING.filter((m) => m.sport === sport);
-    // Keep title as Ndeshjet Kryesore like better888
-    if (title) title.textContent = "Ndeshjet Kryesore";
+    if (feed.mode === "demo" && feed.upcoming?.length) {
+      base = feed.upcoming;
+      // Tennis still mock-only — merge mock tennis when browsing all sports
+      if (!sport) {
+        const tennis = UPCOMING.filter((m) => m.sport === "5");
+        base = base.concat(tennis);
+      } else if (sport === "5" && !base.length) {
+        base = UPCOMING.filter((m) => m.sport === "5");
+      }
+    }
+
+    const banner = ensureFeedBanner();
+    paintAttribution(
+      banner,
+      feed.mode === "demo" ? feed.attribution : [],
+      feed.mode === "demo"
+        ? `${base.length} events · fair/demo odds`
+        : "Mock lokal",
+    );
 
     const strip = document.querySelector("[data-date-strip]");
     const tiles = dateTilesFor(base);
@@ -594,16 +696,34 @@ const Betona = (() => {
       });
     });
 
-    // open calendar by default on sports (like after tapping once); keep closed initially, user taps calendar
     window.addEventListener("hashchange", () => location.reload());
   }
 
-  function renderLive() {
+  async function renderLive() {
     const root = document.querySelector("[data-live-list]");
     if (!root) return;
     const sport = sportFromHash();
+    root.innerHTML = `<div class="empty-bar">Duke ngarkuar live…</div>`;
+    const feed = await loadSportsBundle(sport ? { sport } : {});
     let list = LIVE;
     if (sport) list = LIVE.filter((m) => m.sport === sport);
+    if (feed.mode === "demo" && feed.live?.length) list = feed.live;
+    else if (feed.mode === "demo" && feed.upcoming?.length) {
+      // No in-play rows right now — show soonest kickoffs as near-live board
+      list = feed.upcoming.filter((m) => (m.hours || 99) <= 3).slice(0, 20);
+      if (!list.length) list = feed.upcoming.slice(0, 8);
+      list = list.map((m) => ({
+        ...m,
+        clock: m.when || "Pre",
+        score: m.score || "—",
+      }));
+    }
+    const banner = ensureFeedBanner();
+    paintAttribution(
+      banner,
+      feed.mode === "demo" ? feed.attribution : [],
+      feed.live?.length ? "Live board" : "Pre-match (no in-play rows from free feeds)",
+    );
     document.querySelectorAll("[data-sport-tab]").forEach((el) => {
       const id = el.getAttribute("data-sport-tab");
       el.classList.toggle("active", (!sport && id === "all") || id === sport);
@@ -612,17 +732,137 @@ const Betona = (() => {
     window.addEventListener("hashchange", () => location.reload());
   }
 
-  function renderResults() {
+  async function renderResults() {
     const root = document.querySelector("[data-results-list]");
     if (!root) return;
-    root.innerHTML = RESULTS.map((r) => `
+    const feed = await loadSportsBundle({});
+    const rows = feed.mode === "demo" && feed.results?.length ? feed.results.slice(0, 40) : RESULTS;
+    const banner = ensureFeedBanner();
+    paintAttribution(
+      banner,
+      feed.mode === "demo" ? feed.attribution : [],
+      feed.mode === "demo" ? "Finished fixtures" : "Mock lokal",
+    );
+    root.innerHTML = rows.map((r) => `
       <div class="result-row">
         <div>
-          <div class="league">${r.league} · ${r.when}</div>
-          <div class="names">${r.home} — ${r.away}</div>
+          <div class="league">${escapeHtml(r.league)} · ${escapeHtml(r.when)}</div>
+          <div class="names">${escapeHtml(r.home)} — ${escapeHtml(r.away)}</div>
         </div>
-        <strong>${r.score}</strong>
+        <strong>${escapeHtml(r.score)}</strong>
       </div>`).join("");
+  }
+
+  function closeGamePlayer() {
+    document.querySelector("[data-game-player]")?.remove();
+    document.body.classList.remove("game-open");
+  }
+
+  function openGamePlayer(game, url) {
+    closeGamePlayer();
+    document.body.classList.add("game-open");
+    const wrap = document.createElement("div");
+    wrap.className = "game-player";
+    wrap.setAttribute("data-game-player", "");
+    wrap.innerHTML = `
+      <div class="game-player-bar">
+        <button type="button" class="game-player-back" data-close-game>‹ Casino</button>
+        <strong>${escapeHtml(game.name || "Demo")}</strong>
+        <span class="game-player-note">Demo · no real money</span>
+      </div>
+      <iframe
+        title="${escapeHtml(game.name || "Demo game")}"
+        src="${escapeHtml(url)}"
+        allow="autoplay; fullscreen; gamepad; clipboard-write"
+        allowfullscreen
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>`;
+    document.body.appendChild(wrap);
+    wrap.querySelector("[data-close-game]")?.addEventListener("click", closeGamePlayer);
+  }
+
+  async function renderCasino() {
+    const grid = document.querySelector("[data-game-grid]");
+    if (!grid) return;
+    grid.innerHTML = `<div class="empty-bar" style="grid-column:1/-1">Duke ngarkuar lojërat demo…</div>`;
+
+    let bundle = { mode: "mock", games: null };
+    if (window.BetonaCasinoApi?.listGames) {
+      try { bundle = await window.BetonaCasinoApi.listGames({}); }
+      catch (err) { bundle = { mode: "mock", games: null, error: String(err) }; }
+    }
+
+    const games = bundle.mode === "demo" && bundle.games?.length ? bundle.games : MOCK_CASINO;
+    const banner = ensureFeedBanner();
+    paintAttribution(
+      banner,
+      bundle.mode === "demo" ? bundle.attribution : [],
+      bundle.mode === "demo"
+        ? `${games.length} demo games · virtual credits only`
+        : "Mock tiles (demo casino feed unavailable)",
+    );
+
+    const tabs = document.querySelector("[data-casino-tabs]");
+    if (tabs && bundle.mode === "demo") {
+      const slots = games.filter((g) => String(g.category).toLowerCase() === "slot" || g.source === "exactplay").length;
+      tabs.innerHTML = `
+        <a class="active" href="#" data-casino-filter="all">All (${games.length})</a>
+        <a href="#" data-casino-filter="slots">Slots (${slots})</a>
+        <a href="#" data-casino-filter="luelon">Luelon</a>
+        <a href="#" data-casino-filter="exactplay">Exactplay</a>`;
+    }
+
+    const paint = (filter) => {
+      let list = games;
+      if (filter === "slots") {
+        list = games.filter((g) => String(g.category).toLowerCase() === "slot" || g.source === "exactplay");
+      } else if (filter === "luelon") list = games.filter((g) => g.source === "luelon");
+      else if (filter === "exactplay") list = games.filter((g) => g.source === "exactplay");
+      grid.innerHTML = list.map((g) => {
+        const art = g.artworkUrl
+          ? `<img src="${escapeHtml(g.artworkUrl)}" alt="" loading="lazy" width="160" height="110" />`
+          : `<span class="game-tile-fallback">${escapeHtml((g.name || "?").slice(0, 1))}</span>`;
+        const playable = Boolean(g.embedUrl || g.playUrl);
+        return `<button type="button" class="game-tile ${playable ? "playable" : ""}" data-game-id="${escapeHtml(g.id)}" ${playable ? "" : "disabled"}>
+          <span class="game-tile-art">${art}</span>
+          <span class="game-tile-meta">
+            <span class="game-tile-name">${escapeHtml(g.name)}</span>
+            <span class="game-tile-prov">${escapeHtml(g.provider || "")}</span>
+          </span>
+        </button>`;
+      }).join("") || `<div class="empty-bar" style="grid-column:1/-1">Nuk ka lojëra</div>`;
+
+      grid.querySelectorAll("[data-game-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-game-id");
+          if (!window.BetonaCasinoApi?.launchGame) {
+            alert("Demo tile — no launcher in mock mode.");
+            return;
+          }
+          const launch = await window.BetonaCasinoApi.launchGame(id);
+          if (!launch.url) {
+            alert(launch.error || "Demo launcher unavailable.");
+            return;
+          }
+          openGamePlayer(launch.game || { name: id }, launch.url);
+        });
+      });
+    };
+
+    paint("all");
+    tabs?.querySelectorAll("[data-casino-filter]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        tabs.querySelectorAll("[data-casino-filter]").forEach((x) => x.classList.remove("active"));
+        a.classList.add("active");
+        paint(a.getAttribute("data-casino-filter"));
+      });
+    });
+
+    const providerBar = document.querySelector("[data-provider-bar]");
+    if (providerBar && bundle.mode === "demo") {
+      providerBar.textContent = `Providers — Luelon Play + Exactplay demos ▾`;
+    }
   }
 
   function initLogin() {
@@ -656,6 +896,6 @@ const Betona = (() => {
 
   return {
     requireAuth, renderHeader, renderHome, renderSports, renderLive, renderResults,
-    initLogin, moneyAction, session, escapeHtml, sanitizeUsername,
+    renderCasino, initLogin, moneyAction, session, escapeHtml, sanitizeUsername,
   };
 })();

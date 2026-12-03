@@ -1,0 +1,486 @@
+{
+  "updatedAt": "2026-12-03",
+  "note": "Static demo snapshot for iframe launchers (ExactPlay catalog API lacks browser CORS).",
+  "games": [
+    {
+      "id": "ep-reel-nightmare",
+      "name": "Reel Nightmare",
+      "provider": "Quickspin",
+      "artworkUrl": "https://s3.exactplay.com/quickspin/reel-nightmare/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/quickspin/reel-nightmare",
+      "playUrl": "https://gameserver.exactplay.com/game/quickspin/reel-nightmare",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-sheriff-of-nottingham",
+      "name": "Sheriff Of Nottingham",
+      "provider": "iSoftBet",
+      "artworkUrl": "https://s3.exactplay.com/isoftbet/sheriff-of-nottingham/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/isoftbet/sheriff-of-nottingham",
+      "playUrl": "https://gameserver.exactplay.com/game/isoftbet/sheriff-of-nottingham",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-casino-stud",
+      "name": "Casino Stud",
+      "provider": "Light & Wonder",
+      "artworkUrl": "https://s3.exactplay.com/static/light-and-wonder/casino-stud/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/light-and-wonder/casino-stud",
+      "playUrl": "https://gameserver.exactplay.com/game/light-and-wonder/casino-stud",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-bushido-gold",
+      "name": "Bushido Gold",
+      "provider": "ELK Studios",
+      "artworkUrl": "https://s3.exactplay.com/elk-studios/bushido-gold/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/elk-studios/bushido-gold",
+      "playUrl": "https://gameserver.exactplay.com/game/elk-studios/bushido-gold",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-4-fantastic-vikings-go-ice-fishing",
+      "name": "4 Fantastic Vikings Go Ice Fishing",
+      "provider": "4ThePlayer",
+      "artworkUrl": "https://s3.exactplay.com/static/4theplayer/4-fantastic-vikings-go-ice-fishing/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/4theplayer/4-fantastic-vikings-go-ice-fishing",
+      "playUrl": "https://gameserver.exactplay.com/game/4theplayer/4-fantastic-vikings-go-ice-fishing",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-12-coins-grand-diamond-edition",
+      "name": "12 Coins Grand Diamond Edition",
+      "provider": "Wazdan",
+      "artworkUrl": "https://s3.exactplay.com/wazdan/12-coins-grand-diamond-edition/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/wazdan/12-coins-grand-diamond-edition",
+      "playUrl": "https://gameserver.exactplay.com/game/wazdan/12-coins-grand-diamond-edition",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-stacked",
+      "name": "Stacked",
+      "provider": "Betsoft",
+      "artworkUrl": "https://s3.exactplay.com/static/betsoft/stacked/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/betsoft/stacked",
+      "playUrl": "https://gameserver.exactplay.com/game/betsoft/stacked",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-ballad-of-bardolomew",
+      "name": "Ballad Of Bardolomew",
+      "provider": "SYNOT Games",
+      "artworkUrl": "https://s3.exactplay.com/synot/ballad-of-bardolomew/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/synot-gaming/ballad-of-bardolomew",
+      "playUrl": "https://gameserver.exactplay.com/game/synot-gaming/ballad-of-bardolomew",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-random-winner",
+      "name": "Random Winner",
+      "provider": "Leander Games",
+      "artworkUrl": "https://s3.exactplay.com/static/leander/random-winner/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/leander/random-winner",
+      "playUrl": "https://gameserver.exactplay.com/game/leander/random-winner",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-wildfire",
+      "name": "Wildfire",
+      "provider": "Slotmill",
+      "artworkUrl": "https://s3.exactplay.com/slotmill/wildfire/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/slotmill/wildfire",
+      "playUrl": "https://gameserver.exactplay.com/game/slotmill/wildfire",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-werewolfs-night",
+      "name": "Werewolf's Night",
+      "provider": "1spin4win",
+      "artworkUrl": "https://s3.exactplay.com/1spin4win/werewolfs-night/thumbnail_square.webp",
+      "embedUrl": "https://gameserver.exactplay.com/game/1spin4win/werewolfs-night",
+      "playUrl": "https://gameserver.exactplay.com/game/1spin4win/werewolfs-night",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-volatile-vikings",
+      "name": "Volatile Vikings",
+      "provider": "Relax Gaming",
+      "artworkUrl": "https://s3.exactplay.com/relax/volatile-vikings/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/relax-gaming/volatile-vikings",
+      "playUrl": "https://gameserver.exactplay.com/game/relax-gaming/volatile-vikings",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-777-coins",
+      "name": "777 Coins",
+      "provider": "3 Oaks Gaming",
+      "artworkUrl": "https://s3.exactplay.com/static/3-oaks-gaming/777-coins/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/3-oaks-gaming/777-coins",
+      "playUrl": "https://gameserver.exactplay.com/game/3-oaks-gaming/777-coins",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-hippopop",
+      "name": "Hippopop",
+      "provider": "AvatarUX",
+      "artworkUrl": "https://s3.exactplay.com/static/avatarux/hippopop/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/avatarux/hippopop",
+      "playUrl": "https://gameserver.exactplay.com/game/avatarux/hippopop",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-mister-payman",
+      "name": "Mister Payman",
+      "provider": "Trigger Studios",
+      "artworkUrl": "https://s3.exactplay.com/static/relax/mister-payman/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/trigger-studios/mister-payman",
+      "playUrl": "https://gameserver.exactplay.com/game/trigger-studios/mister-payman",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-book-of-juno",
+      "name": "Book of Juno",
+      "provider": "Gamomat",
+      "artworkUrl": "https://s3.exactplay.com/gamomat/book-of-juno/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/gamomat/book-of-juno",
+      "playUrl": "https://gameserver.exactplay.com/game/gamomat/book-of-juno",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-mighty-eagle-canyon-run",
+      "name": "Mighty Eagle Canyon Run",
+      "provider": "Raw",
+      "artworkUrl": "https://s3.exactplay.com/raw/mighty-eagle-canyon-run/thumbnail_square.webp",
+      "embedUrl": "https://gameserver.exactplay.com/game/raw/mighty-eagle-canyon-run",
+      "playUrl": "https://gameserver.exactplay.com/game/raw/mighty-eagle-canyon-run",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-arcader",
+      "name": "Arcader",
+      "provider": "Thunderkick",
+      "artworkUrl": "https://s3.exactplay.com/thunderkick/arcader/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/thunderkick/arcader",
+      "playUrl": "https://gameserver.exactplay.com/game/thunderkick/arcader",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-super-50-stars",
+      "name": "Super 50 Stars",
+      "provider": "Red Rake",
+      "artworkUrl": "https://s3.exactplay.com/static/red-rake/super-50-stars/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/red-rake/super-50-stars",
+      "playUrl": "https://gameserver.exactplay.com/game/red-rake/super-50-stars",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-queen-of-the-forest",
+      "name": "Queen Of The Forest",
+      "provider": "Spinomenal",
+      "artworkUrl": "https://s3.exactplay.com/static/spinomenal/queen-of-the-forest/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/spinomenal/queen-of-the-forest",
+      "playUrl": "https://gameserver.exactplay.com/game/spinomenal/queen-of-the-forest",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-gatebreaker",
+      "name": "Gatebreaker",
+      "provider": "Casino Spinners",
+      "artworkUrl": "https://s3.exactplay.com/casino-spinners/gatebreaker/thumbnail_square.webp",
+      "embedUrl": "https://gameserver.exactplay.com/game/casino-spinners/gatebreaker",
+      "playUrl": "https://gameserver.exactplay.com/game/casino-spinners/gatebreaker",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-crabbin-for-cash-extra-big-splash",
+      "name": "Crabbin For Cash Extra Big Splash",
+      "provider": "Blueprint Gaming",
+      "artworkUrl": "https://s3.exactplay.com/static/blueprint/crabbin-for-cash-extra-big-splash/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/blueprint/crabbin-for-cash-extra-big-splash",
+      "playUrl": "https://gameserver.exactplay.com/game/blueprint/crabbin-for-cash-extra-big-splash",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-wbc-ring-of-riches",
+      "name": "WBC Ring Of Riches",
+      "provider": "BGaming",
+      "artworkUrl": "https://s3.exactplay.com/bgaming/wbc-ring-of-riches/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/bgaming/wbc-ring-of-riches",
+      "playUrl": "https://gameserver.exactplay.com/game/bgaming/wbc-ring-of-riches",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-royal-coins-hold-and-win",
+      "name": "Royal Coins: Hold And Win",
+      "provider": "Playson",
+      "artworkUrl": "https://s3.exactplay.com/playson/royal-coins-hold-and-win/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/playson/royal-coins-hold-and-win",
+      "playUrl": "https://gameserver.exactplay.com/game/playson/royal-coins-hold-and-win",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-reel-desire",
+      "name": "Reel desire",
+      "provider": "Yggdrasil",
+      "artworkUrl": "https://s3.exactplay.com/yggdrasil/reel-desire/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/yggdrasil/reel-desire",
+      "playUrl": "https://gameserver.exactplay.com/game/yggdrasil/reel-desire",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-cash-cubes-trio-bonus",
+      "name": "Cash Cubes Trio Bonus",
+      "provider": "G Games",
+      "artworkUrl": "https://s3.exactplay.com/static/g-games/cash-cubes-trio-bonus/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/g-games/cash-cubes-trio-bonus",
+      "playUrl": "https://gameserver.exactplay.com/game/g-games/cash-cubes-trio-bonus",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-bunny-heist",
+      "name": "Bunny Heist",
+      "provider": "Peter & Sons",
+      "artworkUrl": "https://s3.exactplay.com/static/peter-sons/bunny-heist/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/peter-sons/bunny-heist",
+      "playUrl": "https://gameserver.exactplay.com/game/peter-sons/bunny-heist",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-samba-carnival",
+      "name": "Samba Carnival",
+      "provider": "Play'n GO",
+      "artworkUrl": "https://s3.exactplay.com/playngo/samba-carnival/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/playn-go/samba-carnival",
+      "playUrl": "https://gameserver.exactplay.com/game/playn-go/samba-carnival",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-the-great-banker",
+      "name": "The Great Banker",
+      "provider": "Push Gaming",
+      "artworkUrl": "https://s3.exactplay.com/static/push-gaming/the-great-banker/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/push-gaming/the-great-banker",
+      "playUrl": "https://gameserver.exactplay.com/game/push-gaming/the-great-banker",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-win-o-rama-xl-extended",
+      "name": "Win O Rama XL Extended",
+      "provider": "Swintt",
+      "artworkUrl": "https://s3.exactplay.com/static/swintt/win-o-rama-xl-extended/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/swintt/win-o-rama-xl-extended",
+      "playUrl": "https://gameserver.exactplay.com/game/swintt/win-o-rama-xl-extended",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-golden-catch",
+      "name": "Golden Catch",
+      "provider": "Big Time Gaming",
+      "artworkUrl": "https://s3.exactplay.com/big-time-gaming/golden-catch/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/big-time-gaming/golden-catch",
+      "playUrl": "https://gameserver.exactplay.com/game/big-time-gaming/golden-catch",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-wonderland-wilds",
+      "name": "Wonderland Wilds",
+      "provider": "Stakelogic",
+      "artworkUrl": "https://s3.exactplay.com/stakelogic/wonderland-wilds/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/stakelogic/wonderland-wilds",
+      "playUrl": "https://gameserver.exactplay.com/game/stakelogic/wonderland-wilds",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-firebolt-max-7s-hold-and-win",
+      "name": "Firebolt Max 7s Hold And Win",
+      "provider": "Kalamba Games",
+      "artworkUrl": "https://s3.exactplay.com/static/kalamba/firebolt-max-7s-hold-and-win/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/kalamba/firebolt-max-7s-hold-and-win",
+      "playUrl": "https://gameserver.exactplay.com/game/kalamba/firebolt-max-7s-hold-and-win",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-curse-of-the-mummies",
+      "name": "Curse of the Mummies",
+      "provider": "Slammer Studios",
+      "artworkUrl": "https://s3.exactplay.com/static/relax/curse-of-the-mummies/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/slammer-studios/curse-of-the-mummies",
+      "playUrl": "https://gameserver.exactplay.com/game/slammer-studios/curse-of-the-mummies",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-bloodaxe",
+      "name": "Bloodaxe",
+      "provider": "Four Leaf Gaming",
+      "artworkUrl": "https://s3.exactplay.com/static/relax/bloodaxe/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/four-leaf-gaming/bloodaxe",
+      "playUrl": "https://gameserver.exactplay.com/game/four-leaf-gaming/bloodaxe",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-blue-slot",
+      "name": "Blue Slot",
+      "provider": "Endorphina",
+      "artworkUrl": "https://s3.exactplay.com/endorphina/blue-slot/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/endorphina/blue-slot",
+      "playUrl": "https://gameserver.exactplay.com/game/endorphina/blue-slot",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-elven-princesses",
+      "name": "Elven Princesses",
+      "provider": "Evoplay",
+      "artworkUrl": "https://s3.exactplay.com/static/evoplay/elven-princesses/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/evoplay/elven-princesses",
+      "playUrl": "https://gameserver.exactplay.com/game/evoplay/elven-princesses",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-10000-years-before-cash",
+      "name": "10000 Years Before Cash",
+      "provider": "ReelPlay",
+      "artworkUrl": "https://s3.exactplay.com/static/relax/10000-years-before-cash/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/reelplay/10000-years-before-cash",
+      "playUrl": "https://gameserver.exactplay.com/game/reelplay/10000-years-before-cash",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-100-super-hot",
+      "name": "100 Super Hot",
+      "provider": "Amusnet",
+      "artworkUrl": "https://s3.exactplay.com/amusnet/100-super-hot/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/amusnet/100-super-hot",
+      "playUrl": "https://gameserver.exactplay.com/game/amusnet/100-super-hot",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-infective-wild",
+      "name": "Infective Wild",
+      "provider": "Pragmatic Play",
+      "artworkUrl": "https://s3.exactplay.com/static/pragmatic/infective-wild/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/pragmatic-play/infective-wild",
+      "playUrl": "https://gameserver.exactplay.com/game/pragmatic-play/infective-wild",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-bulls-run-wild",
+      "name": "Bulls Run Wild",
+      "provider": "Red Tiger",
+      "artworkUrl": "https://s3.exactplay.com/red-tiger/bulls-run-wild/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/red-tiger/bulls-run-wild",
+      "playUrl": "https://gameserver.exactplay.com/game/red-tiger/bulls-run-wild",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-tanked-3-first-blood-2",
+      "name": "Tanked 3 First Blood 2",
+      "provider": "Nolimit City",
+      "artworkUrl": "https://s3.exactplay.com/static/nolimit-city/tanked-3-first-blood-2/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/nolimit-city/tanked-3-first-blood-2",
+      "playUrl": "https://gameserver.exactplay.com/game/nolimit-city/tanked-3-first-blood-2",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-star-pops",
+      "name": "Star Pops",
+      "provider": "Electric Elephant",
+      "artworkUrl": "https://s3.exactplay.com/static/relax/star-pops/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/electric-elephant/star-pops",
+      "playUrl": "https://gameserver.exactplay.com/game/electric-elephant/star-pops",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-kong-it-up-large-cash-bank",
+      "name": "Kong It Up Large Cash Bank",
+      "provider": "Inspired Entertainment",
+      "artworkUrl": "https://s3.exactplay.com/static/inspired/kong-it-up-large-cash-bank/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/inspired/kong-it-up-large-cash-bank",
+      "playUrl": "https://gameserver.exactplay.com/game/inspired/kong-it-up-large-cash-bank",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-heroes-hunt-2",
+      "name": "Heroes Hunt 2",
+      "provider": "Fantasma Games",
+      "artworkUrl": "https://s3.exactplay.com/relax/heroes-hunt-2/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/fantasma-games/heroes-hunt-2",
+      "playUrl": "https://gameserver.exactplay.com/game/fantasma-games/heroes-hunt-2",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-king-in-gold",
+      "name": "King in Gold",
+      "provider": "DiJoker",
+      "artworkUrl": "https://s3.exactplay.com/dijoker/king-in-gold/thumbnail_square.png",
+      "embedUrl": "https://gameserver.exactplay.com/game/dijoker/king-in-gold",
+      "playUrl": "https://gameserver.exactplay.com/game/dijoker/king-in-gold",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-shave-the-beard",
+      "name": "Shave The Beard",
+      "provider": "Hacksaw",
+      "artworkUrl": "https://s3.exactplay.com/hacksaw/shave-the-beard/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/hacksaw/shave-the-beard",
+      "playUrl": "https://gameserver.exactplay.com/game/hacksaw/shave-the-beard",
+      "source": "exactplay",
+      "category": "slot"
+    },
+    {
+      "id": "ep-catchin-fortunes",
+      "name": "Catchin Fortunes",
+      "provider": "Wizard Games",
+      "artworkUrl": "https://s3.exactplay.com/static/wizard-games/catchin-fortunes/thumbnail_square.jpg",
+      "embedUrl": "https://gameserver.exactplay.com/game/wizard-games/catchin-fortunes",
+      "playUrl": "https://gameserver.exactplay.com/game/wizard-games/catchin-fortunes",
+      "source": "exactplay",
+      "category": "slot"
+    }
+  ]
+}

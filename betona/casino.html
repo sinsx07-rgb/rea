@@ -21,27 +21,20 @@
     <button type="button" class="sq" aria-label="Kërko" data-icon="search"></button>
     <button type="button" class="sq" aria-label="Më shumë" data-icon="more"></button>
   </div>
-  <div class="casino-hero">PROMO · SLOTET E JAVËS</div>
+  <div class="casino-hero">PROMO · DEMO SLOTS (virtual credits)</div>
   <div class="jackpots cols-3" style="padding:0 10px">
     <div class="jack"><div class="lbl">Mega</div><div class="amt">€ 3,771</div></div>
     <div class="jack"><div class="lbl">Weekly</div><div class="amt">€ 1,162</div></div>
     <div class="jack"><div class="lbl">Daily</div><div class="amt">€ 113</div></div>
   </div>
-  <div class="empty-bar" style="font-size:12px">arlind fitoi €12.00 në Lucky Fruits</div>
-  <div class="sport-tabs">
+  <div class="empty-bar" style="font-size:12px">Demo play only — no deposits or real winnings</div>
+  <div class="sport-tabs" data-casino-tabs>
     <a class="active" href="#">Favorites</a>
     <a href="#">Featured</a>
-    <a href="#">All Slots (24)</a>
+    <a href="#">All Slots</a>
   </div>
-  <div class="game-grid">
-    <div class="game-tile">Sizzling Hot</div>
-    <div class="game-tile">Book of Ra</div>
-    <div class="game-tile">Cash Fruits</div>
-    <div class="game-tile">Hot Scatter</div>
-    <div class="game-tile">Neon Reels</div>
-    <div class="game-tile">Crystal Mine</div>
-  </div>
-  <div class="provider-bar">Provider — Të gjithë ▾</div>
+  <div class="game-grid" data-game-grid></div>
+  <div class="provider-bar" data-provider-bar>Provider — Demo feeds ▾</div>
   <script src="js/icons.js"></script>
   <script src="js/api/config.js"></script>
   <script src="js/api/sports.js"></script>
@@ -51,6 +44,7 @@
   <script>
     Betona.requireAuth();
     Betona.renderHeader("casino");
+    Betona.renderCasino();
     BetonaIcons.mountAll();
   </script>
 </body>
