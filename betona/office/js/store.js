@@ -84,10 +84,21 @@ window.OfficeStore = (() => {
       if (!raw) {
         const s = seed();
         save(s);
+        if (window.BetonaDemo?.syncOfficePlayers) {
+          window.BetonaDemo.syncOfficePlayers(window.BetonaDemo.load());
+          try { return JSON.parse(localStorage.getItem(KEY)) || s; } catch { return s; }
+        }
         return s;
       }
       const merged = mergeSeed(JSON.parse(raw));
       save(merged);
+      if (window.BetonaDemo?.syncOfficePlayers) {
+        window.BetonaDemo.syncOfficePlayers(window.BetonaDemo.load());
+        try {
+          const again = JSON.parse(localStorage.getItem(KEY));
+          if (again) return scrubSecrets(again);
+        } catch { /* keep merged */ }
+      }
       return merged;
     } catch {
       const s = seed();

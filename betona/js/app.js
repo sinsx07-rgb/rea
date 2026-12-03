@@ -3,8 +3,10 @@ const Betona = (() => {
   const KEY = "betona.session";
   const SLIP = "betona.slip";
   const SPORT_MAP = { "1": "Football", "2": "Basketball", "5": "Tennis" };
+  const Demo = () => window.BetonaDemo;
 
   function escapeHtml(value) {
+    if (Demo()?.escapeHtml) return Demo().escapeHtml(value);
     return String(value ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -14,11 +16,15 @@ const Betona = (() => {
   }
 
   function sanitizeUsername(raw) {
+    if (Demo()?.sanitizeUsername) {
+      return Demo().sanitizeUsername(raw) || "player";
+    }
     const cleaned = String(raw ?? "").trim().slice(0, 32).replace(/[^\w.\-@]/g, "");
     return cleaned || "player";
   }
 
   function session() {
+    if (Demo()?.getSession) return Demo().getSession();
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || "null");
       if (s && typeof s.user === "string") s.user = sanitizeUsername(s.user);
@@ -26,12 +32,25 @@ const Betona = (() => {
     } catch { return null; }
   }
   function setSession(s) {
+    // Prefer shared backend; keep legacy write only as last resort
+    if (Demo() && s && s.user) {
+      const acc = Demo().listAccounts().find((a) => a.username === sanitizeUsername(s.user));
+      if (acc) {
+        localStorage.setItem(KEY, JSON.stringify({
+          user: acc.username,
+          balance: Number(acc.balance),
+          currency: acc.currency || "EUR",
+        }));
+        return;
+      }
+    }
     if (s && s.user != null) s.user = sanitizeUsername(s.user);
     localStorage.setItem(KEY, JSON.stringify(s));
   }
   function requireAuth() { if (!session()) location.href = "index.html"; }
   function logout() {
-    localStorage.removeItem(KEY);
+    if (Demo()?.logout) Demo().logout();
+    else localStorage.removeItem(KEY);
     location.href = "index.html";
   }
 
@@ -330,9 +349,9 @@ const Betona = (() => {
       </div>
       ${slip.map((x) => `
         <div class="slip-item">
-          <div class="sel">${x.label} @ ${x.odds.toFixed(2)}</div>
-          <div class="ev">${x.event}</div>
-          <button class="btn-ghost" type="button" data-remove="${x.id}">Hiq</button>
+          <div class="sel">${escapeHtml(x.label)} @ ${Number(x.odds).toFixed(2)}</div>
+          <div class="ev">${escapeHtml(x.event)}</div>
+          <button class="btn-ghost" type="button" data-remove="${escapeHtml(x.id)}">Hiq</button>
         </div>`).join("")}
       <div class="stake-row">
         <input type="number" min="0.5" step="0.5" value="5" data-stake inputmode="decimal" />
@@ -356,14 +375,39 @@ const Betona = (() => {
     root.querySelector("[data-place]")?.addEventListener("click", () => {
       const s = session();
       const stakeVal = Number(stake.value || 0);
-      if (s && stakeVal > 0) {
+      if (!s) {
+        alert("Duhet të hyni në llogari.");
+        location.href = "index.html";
+        return;
+      }
+      if (!(stakeVal > 0)) {
+        alert("Shuma e pavlefshme.");
+        return;
+      }
+      const slip = getSlip();
+      if (!slip.length) return;
+
+      if (Demo()?.placeBet) {
+        const res = Demo().placeBet({
+          player: s.user,
+          selections: slip,
+          stake: stakeVal,
+          module: "sports",
+        });
+        if (!res.ok) {
+          alert(res.error || "Bast i dështuar.");
+          syncChrome();
+          return;
+        }
+        alert(`Bast u vendos · Bileta ${res.ticket.ticket}\nStake ${stakeVal.toFixed(2)} EUR · Kuota ${res.ticket.odds}\nBilanci: ${Number(res.balance).toFixed(2)} EUR`);
+      } else {
         s.balance = Math.max(0, Number((s.balance - stakeVal).toFixed(2)));
         setSession(s);
-        syncChrome();
+        alert("Demo: bast lokal (pa backend të përbashkët).");
       }
-      alert("Demo: bast mock lokal — jo API e jashtme.");
       setSlip([]);
       refreshOddActive();
+      syncChrome();
       closeSlip();
     });
   }
@@ -758,7 +802,44 @@ const Betona = (() => {
     document.body.classList.remove("game-open");
   }
 
-  function openGamePlayer(game, url) {
+  function openExternalDemo(game, url) {
+    const returnUrl = `${location.origin}/casino.html`;
+    const win = window.open(url, "_blank", "noopener,noreferrer");
+    closeGamePlayer();
+    document.body.classList.add("game-open");
+    const wrap = document.createElement("div");
+    wrap.className = "game-player game-player-external";
+    wrap.setAttribute("data-game-player", "");
+    wrap.innerHTML = `
+      <div class="game-player-bar">
+        <button type="button" class="game-player-back" data-close-game>‹ Casino</button>
+        <strong>${escapeHtml(game.name || "Demo")}</strong>
+        <span class="game-player-note">Opened in new tab</span>
+      </div>
+      <div class="game-external-card">
+        <p><strong>${escapeHtml(game.name || "Demo")}</strong> opens in a new tab because this studio blocks iframe embedding.</p>
+        <p class="muted">Virtual credits only · return here when done.</p>
+        <div class="game-external-actions">
+          <a class="btn-place" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open demo again</a>
+          <button type="button" class="btn-ghost" data-close-game>Back to Betona Casino</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin-top:12px">Return URL: ${escapeHtml(returnUrl)}</p>
+      </div>`;
+    document.body.appendChild(wrap);
+    wrap.querySelectorAll("[data-close-game]").forEach((btn) => btn.addEventListener("click", closeGamePlayer));
+    if (!win) {
+      // Popup blocked — keep the card with manual open link
+      const note = wrap.querySelector(".game-player-note");
+      if (note) note.textContent = "Popup blocked — use Open demo again";
+    }
+  }
+
+  function openGamePlayer(game, url, opts) {
+    const mode = (opts && opts.mode) || game.launchMode || "iframe";
+    if (mode === "tab" || mode === "external") {
+      openExternalDemo(game, url);
+      return;
+    }
     closeGamePlayer();
     document.body.classList.add("game-open");
     const wrap = document.createElement("div");
@@ -770,15 +851,32 @@ const Betona = (() => {
         <strong>${escapeHtml(game.name || "Demo")}</strong>
         <span class="game-player-note">Demo · no real money</span>
       </div>
-      <iframe
-        title="${escapeHtml(game.name || "Demo game")}"
-        src="${escapeHtml(url)}"
-        allow="autoplay; fullscreen; gamepad; clipboard-write"
-        allowfullscreen
-        referrerpolicy="no-referrer-when-downgrade"
-      ></iframe>`;
+      <div class="game-player-frame-wrap">
+        <iframe
+          title="${escapeHtml(game.name || "Demo game")}"
+          src="${escapeHtml(url)}"
+          allow="autoplay; fullscreen; gamepad; clipboard-write"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"
+          data-game-frame
+        ></iframe>
+        <div class="game-frame-fallback" data-frame-fallback hidden>
+          <p>If the game stays blank, this provider may block embedding.</p>
+          <button type="button" class="btn-place" data-open-tab>Open playable demo in new tab</button>
+        </div>
+      </div>
+      <div class="game-player-tools">
+        <button type="button" class="btn-ghost" data-open-tab>New tab</button>
+      </div>`;
     document.body.appendChild(wrap);
     wrap.querySelector("[data-close-game]")?.addEventListener("click", closeGamePlayer);
+    const openTab = () => openExternalDemo(game, url);
+    wrap.querySelectorAll("[data-open-tab]").forEach((btn) => btn.addEventListener("click", openTab));
+    // If still blank after a few seconds, surface the fallback (X-Frame / studio block)
+    setTimeout(() => {
+      const fb = wrap.querySelector("[data-frame-fallback]");
+      if (fb && document.body.contains(wrap)) fb.hidden = false;
+    }, 3500);
   }
 
   async function renderCasino() {
@@ -808,6 +906,7 @@ const Betona = (() => {
       tabs.innerHTML = `
         <a class="active" href="#" data-casino-filter="all">All (${games.length})</a>
         <a href="#" data-casino-filter="slots">Slots (${slots})</a>
+        <a href="#" data-casino-filter="local">Local</a>
         <a href="#" data-casino-filter="luelon">Luelon</a>
         <a href="#" data-casino-filter="exactplay">Exactplay</a>`;
     }
@@ -815,8 +914,9 @@ const Betona = (() => {
     const paint = (filter) => {
       let list = games;
       if (filter === "slots") {
-        list = games.filter((g) => String(g.category).toLowerCase() === "slot" || g.source === "exactplay");
-      } else if (filter === "luelon") list = games.filter((g) => g.source === "luelon");
+        list = games.filter((g) => String(g.category).toLowerCase() === "slot" || g.source === "exactplay" || g.source === "local");
+      } else if (filter === "local") list = games.filter((g) => g.source === "local");
+      else if (filter === "luelon") list = games.filter((g) => g.source === "luelon");
       else if (filter === "exactplay") list = games.filter((g) => g.source === "exactplay");
       grid.innerHTML = list.map((g) => {
         const art = g.artworkUrl
@@ -844,7 +944,9 @@ const Betona = (() => {
             alert(launch.error || "Demo launcher unavailable.");
             return;
           }
-          openGamePlayer(launch.game || { name: id }, launch.url);
+          openGamePlayer(launch.game || { name: id }, launch.url, {
+            mode: launch.launchMode || launch.game?.launchMode || "iframe",
+          });
         });
       });
     };
@@ -867,13 +969,52 @@ const Betona = (() => {
 
   function initLogin() {
     const form = document.querySelector("#loginForm");
-    if (!form) return;
+    const regForm = document.querySelector("#registerForm");
     if (session()) location.href = "home.html";
-    form.addEventListener("submit", (e) => {
+
+    form?.addEventListener("submit", (e) => {
       e.preventDefault();
-      setSession({ user: sanitizeUsername(form.user.value), balance: 25 });
+      const user = form.user.value;
+      const pass = form.pass.value;
+      if (Demo()?.login) {
+        const res = Demo().login({ username: user, password: pass });
+        if (!res.ok) {
+          alert(res.error || "Login failed");
+          return;
+        }
+      } else {
+        setSession({ user: sanitizeUsername(user), balance: 25 });
+      }
       setSlip([]);
       location.href = "home.html";
+    });
+
+    regForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!Demo()?.register) {
+        alert("Shared backend unavailable.");
+        return;
+      }
+      const res = Demo().register({
+        username: regForm.user.value,
+        password: regForm.pass.value,
+        name: regForm.name?.value || regForm.user.value,
+      });
+      if (!res.ok) {
+        alert(res.error || "Register failed");
+        return;
+      }
+      setSlip([]);
+      location.href = "home.html";
+    });
+
+    document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-auth-tab");
+        document.querySelectorAll("[data-auth-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelector("#loginForm")?.toggleAttribute("hidden", tab !== "login");
+        document.querySelector("#registerForm")?.toggleAttribute("hidden", tab !== "register");
+      });
     });
   }
 
@@ -885,17 +1026,97 @@ const Betona = (() => {
       const amount = Number(form.amount.value || 0);
       const s = session();
       if (!s || amount <= 0) return;
-      if (kind === "deposit") s.balance = Number((s.balance + amount).toFixed(2));
-      else s.balance = Math.max(0, Number((s.balance - amount).toFixed(2)));
-      setSession(s);
-      syncChrome();
-      alert(`Demo: ${kind === "deposit" ? "depozitë" : "tërheqje"} ${amount.toFixed(2)} EUR`);
+      if (Demo()) {
+        const res = kind === "deposit"
+          ? Demo().deposit(s.user, amount, { source: "player", note: "Player deposit" })
+          : Demo().withdraw(s.user, amount, { source: "player", note: "Player withdraw" });
+        if (!res.ok) {
+          alert(res.error || "Transaction failed");
+          syncChrome();
+          return;
+        }
+        syncChrome();
+        alert(`${kind === "deposit" ? "Depozitë" : "Tërheqje"} ${amount.toFixed(2)} EUR · Bilanci ${Number(res.balance).toFixed(2)} EUR`);
+      } else {
+        if (kind === "deposit") s.balance = Number((s.balance + amount).toFixed(2));
+        else s.balance = Math.max(0, Number((s.balance - amount).toFixed(2)));
+        setSession(s);
+        syncChrome();
+        alert(`Demo: ${kind === "deposit" ? "depozitë" : "tërheqje"} ${amount.toFixed(2)} EUR`);
+      }
       form.reset();
     });
   }
 
-  return {
+  function renderTickets() {
+    const root = document.querySelector("[data-tickets-list]");
+    if (!root) return;
+    const s = session();
+    const list = Demo()?.listTickets
+      ? Demo().listTickets({ player: s?.user })
+      : [];
+    if (!list.length) {
+      root.innerHTML = `<div class="empty-bar">Nuk ka të dhëna!</div>`;
+      return;
+    }
+    root.innerHTML = list.map((t) => {
+      const statusClass = t.status === "Fituese" ? "ok" : t.status === "Aktive" ? "warn" : "";
+      const sels = (t.selections || [])
+        .map((x) => `<div class="ticket-sel">${escapeHtml(x.event)} · <b>${escapeHtml(x.label)}</b> @ ${Number(x.odds).toFixed(2)}</div>`)
+        .join("");
+      return `<article class="ticket-card">
+        <div class="ticket-top">
+          <strong>#${escapeHtml(t.ticket)}</strong>
+          <span class="badge ${statusClass}">${escapeHtml(t.status)}</span>
+        </div>
+        <div class="ticket-meta">${escapeHtml(t.timeDisplay || t.time)} · ${escapeHtml(t.module || "sports")}</div>
+        ${sels}
+        <div class="ticket-foot">
+          <span>Stake ${Number(t.stake).toFixed(2)} · Kuota ${Number(t.odds).toFixed(2)}</span>
+          <span>${t.status === "Fituese" ? "Fitim " + Number(t.won).toFixed(2) : "Mundshëm " + Number(t.potential || 0).toFixed(2)} EUR</span>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  function renderTransactions() {
+    const root = document.querySelector("[data-tx-list]");
+    if (!root) return;
+    const s = session();
+    const list = Demo()?.listTransactions
+      ? Demo().listTransactions({ player: s?.user })
+      : [];
+    if (!list.length) {
+      root.innerHTML = `<div class="empty-bar">Nuk ka të dhëna!</div>`;
+      return;
+    }
+    root.innerHTML = list.map((t) => {
+      const signed = t.signedAmount != null ? Number(t.signedAmount) : (t.type === "Tërheqje" || t.type === "Bast" ? -Number(t.amount) : Number(t.amount));
+      const sign = signed >= 0 ? "+" : "−";
+      return `<div class="tx-row">
+        <div>
+          <div class="names">${escapeHtml(t.type)}</div>
+          <div class="league">${escapeHtml(t.timeDisplay || t.time)} · ${escapeHtml(t.note || "")}</div>
+        </div>
+        <div style="text-align:right">
+          <strong style="color:${signed >= 0 ? "#8fbf8f" : "#d09090"}">${sign}${Math.abs(signed).toFixed(2)}</strong>
+          <div class="league">Bal ${Number(t.balanceAfter).toFixed(2)}</div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  // Keep chrome balance fresh across Office ↔ player tabs
+  if (Demo()?.onChange) {
+    Demo().onChange(() => syncChrome());
+  }
+
+  const api = {
     requireAuth, renderHeader, renderHome, renderSports, renderLive, renderResults,
-    renderCasino, initLogin, moneyAction, session, escapeHtml, sanitizeUsername,
+    renderCasino, renderTickets, renderTransactions, initLogin, moneyAction,
+    session, escapeHtml, sanitizeUsername, logout,
   };
+  // Expose on window — top-level const is not a window property
+  globalThis.Betona = api;
+  return api;
 })();

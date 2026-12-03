@@ -373,3 +373,9 @@ table.data tr:hover td { background: #f9fafb; }
   .tabs { overflow-x: auto; }
   .tabs button { flex: 0 0 auto; }
 }
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

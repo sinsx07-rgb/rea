@@ -30,6 +30,7 @@
     </div>
   </main>
   <script src="js/icons.js"></script>
+  <script src="js/demo-backend.js"></script>
   <script src="js/app.js"></script>
   <script>
     Betona.requireAuth();
@@ -38,10 +39,7 @@
     const esc = Betona.escapeHtml;
     document.getElementById("profileCard").innerHTML =
       `<strong>${esc(s.user || "-")}</strong><div style="color:var(--muted);margin-top:6px">Bilanci: <b style="color:#a8c4aa">${Number(s.balance ?? 0).toFixed(2)} EUR</b></div>`;
-    document.getElementById("logoutBtn").onclick = () => {
-      localStorage.removeItem("betona.session");
-      location.href = "index.html";
-    };
+    document.getElementById("logoutBtn").onclick = () => Betona.logout();
       BetonaIcons.mountAll();
   </script>
 </body>

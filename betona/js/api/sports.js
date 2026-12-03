@@ -231,24 +231,53 @@
     };
   }
 
+  async function loadLiveFeeds() {
+    const c = cfg();
+    // Paid sports vendor hook: expect upcoming/live/results arrays or {events:[]}
+    // Configure sportsBaseUrl (+ optional sportsScoresUrl) and mode:"live".
+    if (!c.sportsBaseUrl) {
+      return { mode: "mock", upcoming: [], live: [], results: [], notes: ["live sportsBaseUrl missing"] };
+    }
+    const headers = {};
+    if (c.sportsApiKey) headers.Authorization = `Bearer ${c.sportsApiKey}`;
+    const base = String(c.sportsBaseUrl).replace(/\/$/, "");
+    const res = await fetch(`${base}/matches`, { headers, credentials: "omit" });
+    if (!res.ok) throw new Error(`Live sports HTTP ${res.status}`);
+    const raw = await res.json();
+    const upcoming = raw.upcoming || raw.matches || raw.events || [];
+    const live = raw.live || [];
+    const results = raw.results || [];
+    return {
+      mode: "live",
+      sources: [c.sportsProvider || "live"],
+      notes: [],
+      attribution: (c.attribution && c.attribution.sports) || [],
+      updatedAt: new Date().toISOString(),
+      upcoming,
+      live,
+      results,
+      matches: upcoming,
+    };
+  }
+
   async function listMatches(query = {}) {
     const mode = cfg().mode || "mock";
     if (mode === "mock") {
       return { mode: "mock", matches: null, note: "Use local mock matches in app.js" };
     }
 
-    if (cache && Date.now() - cache.at < CACHE_MS) {
+    if (cache && Date.now() - cache.at < CACHE_MS && cache.data.mode === mode) {
       return filterBundle(cache.data, query);
     }
 
     try {
-      const data = await loadDemoFeeds();
+      const data = mode === "live" ? await loadLiveFeeds() : await loadDemoFeeds();
       if (!(data.upcoming.length || data.live.length || data.results.length)) {
         return {
           mode: "mock",
           matches: null,
-          note: "Demo feeds returned no usable events",
-          error: data.notes.join("; "),
+          note: "Sports feeds returned no usable events",
+          error: (data.notes || []).join("; "),
         };
       }
       cache = { at: Date.now(), data };
@@ -257,7 +286,7 @@
       return {
         mode: "mock",
         matches: null,
-        note: "Demo sports feed failed — using mock",
+        note: "Sports feed failed — using mock",
         error: String(err && err.message ? err.message : err),
       };
     }
@@ -279,6 +308,10 @@
   }
 
   async function placeTicket(ticket) {
+    // Wallet settlement is owned by BetonaDemo (shared local backend), not the odds feed.
+    if (global.BetonaDemo && typeof global.BetonaDemo.placeBet === "function") {
+      return global.BetonaDemo.placeBet(ticket);
+    }
     return { mode: "mock", ok: true, ticket, note: "Demo tickets stay local — no real settlement" };
   }
 
