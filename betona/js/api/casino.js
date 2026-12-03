@@ -2,6 +2,8 @@
  * Casino adapter — Luelon Play public demo catalogue (CORS) + Exactplay static demos.
  * Prefer embedUrl for iframe (Luelon allows https frame-ancestors).
  * playUrl / studios that block embedding open in a new tab with return-to-Betona.
+ * Betona Originals ("local") render inline via js/games/local-games.js: the Betona host
+ * forbids framing its own pages (X-Frame-Options: DENY), so they must never be iframed.
  *
  * Switch provider later via BetonaApiConfig (js/api/config.js):
  *   mode: "demo" | "mock" | "live"
@@ -21,6 +23,9 @@
   function preferLaunch(game) {
     const embed = game.embedUrl || "";
     const play = game.playUrl || "";
+    if (game.source === "local") {
+      return { url: play, launchMode: "inline" };
+    }
     // Luelon: /embed/ allows https parents; /demos/ sets frame-ancestors 'none'
     if (embed && /\/embed\//i.test(embed)) {
       return { url: embed, launchMode: "iframe" };
@@ -30,9 +35,6 @@
     }
     if (game.source === "exactplay") {
       // Exactplay Spin pages often work in iframe; keep new-tab fallback in UI
-      return { url: embed || play, launchMode: "iframe" };
-    }
-    if (game.source === "local") {
       return { url: embed || play, launchMode: "iframe" };
     }
     if (embed && embed !== play) {
@@ -74,32 +76,16 @@
     return { ...base, launchUrl: launch.url, launchMode: launch.launchMode };
   }
 
+  function localGame(id, name, artworkUrl, playUrl) {
+    const base = { id, name, provider: "Betona Originals", category: "slot", artworkUrl, playUrl, source: "local" };
+    const launch = preferLaunch(base);
+    return { ...base, launchUrl: launch.url, launchMode: launch.launchMode };
+  }
+
   function localFallbackGames() {
     return [
-      {
-        id: "local-fruit-rush",
-        name: "Fruit Rush",
-        provider: "Betona Originals",
-        category: "slot",
-        artworkUrl: "/img/casino/fruit-rush.svg",
-        embedUrl: "/casino/local-fruit.html",
-        playUrl: "/casino/local-fruit.html",
-        source: "local",
-        launchUrl: "/casino/local-fruit.html",
-        launchMode: "iframe",
-      },
-      {
-        id: "local-neon-wheel",
-        name: "Neon Wheel",
-        provider: "Betona Originals",
-        category: "slot",
-        artworkUrl: "/img/casino/neon-wheel.svg",
-        embedUrl: "/casino/local-wheel.html",
-        playUrl: "/casino/local-wheel.html",
-        source: "local",
-        launchUrl: "/casino/local-wheel.html",
-        launchMode: "iframe",
-      },
+      localGame("local-fruit-rush", "Fruit Rush", "/img/casino/fruit-rush.svg", "/casino/local-fruit.html"),
+      localGame("local-neon-wheel", "Neon Wheel", "/img/casino/neon-wheel.svg?v=8", "/casino/local-wheel.html"),
     ];
   }
 

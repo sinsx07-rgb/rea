@@ -1,58 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sq">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Fruit Rush — Betona Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Fruit Rush — Betona</title>
   <style>
-    :root { --bg:#132016; --panel:#1e3224; --accent:#7cb87c; --gold:#d4c56a; }
-    * { box-sizing: border-box; }
-    body { margin:0; min-height:100vh; font-family: system-ui, sans-serif; background: radial-gradient(circle at 30% 20%, #243a28, var(--bg)); color:#e8f0e8; display:grid; place-items:center; padding:16px; }
-    .card { width:min(420px,100%); background:var(--panel); border-radius:16px; padding:18px; box-shadow:0 12px 40px rgba(0,0,0,.35); }
-    h1 { margin:0 0 4px; font-size:22px; letter-spacing:.04em; }
-    .sub { color:#a8b8a8; font-size:13px; margin-bottom:14px; }
-    .reels { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 16px; }
-    .reel { background:#0d160f; border:2px solid #355239; border-radius:12px; min-height:88px; display:grid; place-items:center; font-size:42px; }
-    .row { display:flex; gap:8px; align-items:center; justify-content:space-between; margin:8px 0; }
-    button { border:0; border-radius:10px; padding:12px 16px; font-weight:700; cursor:pointer; background:var(--accent); color:#102014; width:100%; }
-    button:disabled { opacity:.5; cursor:not-allowed; }
-    .credits { color:var(--gold); font-weight:800; }
-    .msg { min-height:1.3em; font-size:14px; color:#c9d8c9; text-align:center; margin-top:10px; }
+    html, body { margin: 0; height: 100%; background: #0d0f0d; }
+    body { display: grid; grid-template-rows: auto 1fr; font-family: "Segoe UI", system-ui, sans-serif; }
+    .bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #1f3a24; color: #e8f0e8; }
+    .bar a { color: inherit; font-weight: 700; text-decoration: none; }
+    .bar span { margin-left: auto; font-size: 11px; opacity: .8; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Fruit Rush</h1>
-    <div class="sub">Local Betona demo · virtual credits only</div>
-    <div class="row"><span>Credits</span><span class="credits" id="credits">2500</span></div>
-    <div class="reels" aria-hidden="true">
-      <div class="reel" id="r0">🍒</div>
-      <div class="reel" id="r1">🍋</div>
-      <div class="reel" id="r2">🔔</div>
-    </div>
-    <div class="row"><span>Bet</span><span>10 / spin</span></div>
-    <button type="button" id="spin">SPIN</button>
-    <div class="msg" id="msg">Match 3 to win</div>
-  </div>
-  <script>
-    const symbols = ["🍒","🍋","🔔","⭐","🍉","7️⃣"];
-    let credits = 2500;
-    const bet = 10;
-    const $ = (id) => document.getElementById(id);
-    function paint() { $("credits").textContent = String(credits); }
-    $("spin").onclick = () => {
-      if (credits < bet) { $("msg").textContent = "Out of credits — reload page"; return; }
-      credits -= bet;
-      const a = [0,1,2].map(() => symbols[Math.floor(Math.random() * symbols.length)]);
-      a.forEach((s, i) => $("r" + i).textContent = s);
-      let win = 0;
-      if (a[0] === a[1] && a[1] === a[2]) win = a[0] === "7️⃣" ? 500 : 120;
-      else if (a[0] === a[1] || a[1] === a[2] || a[0] === a[2]) win = 20;
-      credits += win;
-      paint();
-      $("msg").textContent = win ? `Win ${win}!` : "No win — try again";
-    };
-    paint();
-  </script>
+  <nav class="bar"><a href="/casino.html">‹ Kazino</a><strong>Fruit Rush</strong><span>Kredite virtuale</span></nav>
+  <main id="game"></main>
+  <script src="/js/games/local-games.js?v=8"></script>
+  <script>window.BetonaLocalGames.mount("local-fruit-rush", document.getElementById("game"));</script>
 </body>
 </html>

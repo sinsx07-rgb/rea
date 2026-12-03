@@ -841,7 +841,13 @@ const Betona = (() => {
       </div>`).join("");
   }
 
+  let unmountInlineGame = null;
+
   function closeGamePlayer() {
+    if (unmountInlineGame) {
+      unmountInlineGame();
+      unmountInlineGame = null;
+    }
     document.querySelector("[data-game-player]")?.remove();
     document.body.classList.remove("game-open");
   }
@@ -871,10 +877,37 @@ const Betona = (() => {
     wrap.querySelectorAll("[data-close-game]").forEach((btn) => btn.addEventListener("click", closeGamePlayer));
   }
 
+  function openInlineGame(game, url) {
+    const games = window.BetonaLocalGames;
+    if (!games || !games.has(game.id)) {
+      location.assign(url);
+      return;
+    }
+    closeGamePlayer();
+    document.body.classList.add("game-open");
+    const wrap = document.createElement("div");
+    wrap.className = "game-player";
+    wrap.setAttribute("data-game-player", "");
+    wrap.innerHTML = `
+      <div class="game-player-bar">
+        <button type="button" class="game-player-back" data-close-game>‹ Kazino</button>
+        <strong>${escapeHtml(game.name || "Demo")}</strong>
+        <span class="game-player-note">Kredite virtuale</span>
+      </div>
+      <div class="game-player-stage" data-game-stage></div>`;
+    document.body.appendChild(wrap);
+    wrap.querySelector("[data-close-game]")?.addEventListener("click", closeGamePlayer);
+    unmountInlineGame = games.mount(game.id, wrap.querySelector("[data-game-stage]"));
+  }
+
   function openGamePlayer(game, url, opts) {
     const mode = (opts && opts.mode) || game.launchMode || "iframe";
     if (mode === "tab" || mode === "external") {
       openExternalDemo(game, url);
+      return;
+    }
+    if (mode === "inline") {
+      openInlineGame(game, url);
       return;
     }
     const sameOrigin = new URL(url, location.href).origin === location.origin;

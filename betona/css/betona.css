@@ -1458,6 +1458,11 @@ body.game-open {
   min-height: 0;
   height: 100%;
 }
+.game-player-stage {
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .game-frame-fallback {
   position: absolute;
   left: 12px;

@@ -7,7 +7,7 @@ Original mobile sportsbook UI with a **shared mock backend** (same-browser `loca
 - Player: `/` — **Regjistrohu** (register) or log in with an account an operator created in Live Office. There are no seed or open logins.
 - Live Office: `/office/` — Open as Manager / Admin (mock roles, no passwords)
 - Stories admin: `/admin/`
-- Casino local always-on demos: `/casino/local-fruit.html`, `/casino/local-wheel.html` (tile art in `img/casino/`)
+- Casino local always-on demos (Fruit Rush, Neon Wheel): `js/games/local-games.js` renders them inside the casino page; `/casino/local-fruit.html` and `/casino/local-wheel.html` are full-page versions (tile art in `img/casino/`). The host sends `X-Frame-Options: DENY` / `frame-ancestors 'none'` on every Betona URL, so Betona pages can never be iframed, even by Betona itself. Luelon `/embed/` and Exactplay demos are third-party and still play in the casino iframe.
 
 ## Accounts
 
