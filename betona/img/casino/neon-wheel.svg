@@ -33,35 +33,35 @@
   <g transform="translate(240 128)">
     <circle r="104" fill="none" stroke="#ff3fd1" stroke-width="6" filter="url(#glow)"/>
     <circle r="96" fill="#140b2e"/>
-    <!-- 12 segments, 30° each -->
+    <!-- 12 segments, 30° each; matches SEGMENTS in js/games/local-games.js -->
     <g stroke="#140b2e" stroke-width="2">
       <path d="M0 0 L0 -92 A92 92 0 0 1 46 -79.7 Z" fill="#ff3fd1"/>
-      <path d="M0 0 L46 -79.7 A92 92 0 0 1 79.7 -46 Z" fill="#20e3ff"/>
-      <path d="M0 0 L79.7 -46 A92 92 0 0 1 92 0 Z" fill="#ffd23f"/>
-      <path d="M0 0 L92 0 A92 92 0 0 1 79.7 46 Z" fill="#7b5cff"/>
-      <path d="M0 0 L79.7 46 A92 92 0 0 1 46 79.7 Z" fill="#3dff8f"/>
-      <path d="M0 0 L46 79.7 A92 92 0 0 1 0 92 Z" fill="#ff3fd1"/>
-      <path d="M0 0 L0 92 A92 92 0 0 1 -46 79.7 Z" fill="#20e3ff"/>
-      <path d="M0 0 L-46 79.7 A92 92 0 0 1 -79.7 46 Z" fill="#ffd23f"/>
-      <path d="M0 0 L-79.7 46 A92 92 0 0 1 -92 0 Z" fill="#7b5cff"/>
-      <path d="M0 0 L-92 0 A92 92 0 0 1 -79.7 -46 Z" fill="#3dff8f"/>
+      <path d="M0 0 L46 -79.7 A92 92 0 0 1 79.7 -46 Z" fill="#231a45"/>
+      <path d="M0 0 L79.7 -46 A92 92 0 0 1 92 0 Z" fill="#20e3ff"/>
+      <path d="M0 0 L92 0 A92 92 0 0 1 79.7 46 Z" fill="#231a45"/>
+      <path d="M0 0 L79.7 46 A92 92 0 0 1 46 79.7 Z" fill="#ffd23f"/>
+      <path d="M0 0 L46 79.7 A92 92 0 0 1 0 92 Z" fill="#231a45"/>
+      <path d="M0 0 L0 92 A92 92 0 0 1 -46 79.7 Z" fill="#3dff8f"/>
+      <path d="M0 0 L-46 79.7 A92 92 0 0 1 -79.7 46 Z" fill="#231a45"/>
+      <path d="M0 0 L-79.7 46 A92 92 0 0 1 -92 0 Z" fill="#ff3fd1"/>
+      <path d="M0 0 L-92 0 A92 92 0 0 1 -79.7 -46 Z" fill="#231a45"/>
       <path d="M0 0 L-79.7 -46 A92 92 0 0 1 -46 -79.7 Z" fill="#ff5e5e"/>
-      <path d="M0 0 L-46 -79.7 A92 92 0 0 1 0 -92 Z" fill="#20e3ff"/>
+      <path d="M0 0 L-46 -79.7 A92 92 0 0 1 0 -92 Z" fill="#231a45"/>
     </g>
     <circle r="92" fill="none" stroke="#000" stroke-opacity="0.25" stroke-width="18"/>
     <g fill="#140b2e" font-family="'Arial Black', 'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="13" text-anchor="middle">
       <text transform="rotate(15) translate(0 -66)">x2</text>
-      <text transform="rotate(45) translate(0 -66)">x5</text>
-      <text transform="rotate(75) translate(0 -66)">x3</text>
-      <text transform="rotate(105) translate(0 -66)" fill="#fff">x10</text>
-      <text transform="rotate(135) translate(0 -66)">x2</text>
-      <text transform="rotate(165) translate(0 -66)">x4</text>
-      <text transform="rotate(195) translate(0 -66)">x2</text>
-      <text transform="rotate(225) translate(0 -66)">x5</text>
-      <text transform="rotate(255) translate(0 -66)" fill="#fff">x20</text>
-      <text transform="rotate(285) translate(0 -66)">x3</text>
-      <text transform="rotate(315) translate(0 -66)" fill="#fff">x50</text>
-      <text transform="rotate(345) translate(0 -66)">x2</text>
+      <text transform="rotate(45) translate(0 -66)" fill="#8f84c8">0</text>
+      <text transform="rotate(75) translate(0 -66)">x5</text>
+      <text transform="rotate(105) translate(0 -66)" fill="#8f84c8">0</text>
+      <text transform="rotate(135) translate(0 -66)">x3</text>
+      <text transform="rotate(165) translate(0 -66)" fill="#8f84c8">0</text>
+      <text transform="rotate(195) translate(0 -66)">x10</text>
+      <text transform="rotate(225) translate(0 -66)" fill="#8f84c8">0</text>
+      <text transform="rotate(255) translate(0 -66)">x2</text>
+      <text transform="rotate(285) translate(0 -66)" fill="#8f84c8">0</text>
+      <text transform="rotate(315) translate(0 -66)">x50</text>
+      <text transform="rotate(345) translate(0 -66)" fill="#8f84c8">0</text>
     </g>
     <g fill="#fff" filter="url(#glow)">
       <circle cx="0" cy="-100" r="3"/><circle cx="50" cy="-86.6" r="3"/><circle cx="86.6" cy="-50" r="3"/>

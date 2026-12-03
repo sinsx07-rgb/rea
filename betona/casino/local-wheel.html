@@ -1,60 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sq">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Neon Wheel — Betona Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Neon Wheel — Betona</title>
   <style>
-    body { margin:0; min-height:100vh; display:grid; place-items:center; background:linear-gradient(160deg,#101820,#1a2e24 50%,#0d1410); color:#eaf2ea; font-family:Georgia,serif; padding:16px; }
-    .wrap { text-align:center; width:min(420px,100%); }
-    h1 { margin:0 0 6px; font-size:26px; color:#c9d48a; }
-    .sub { opacity:.75; margin-bottom:16px; font-size:13px; font-family:system-ui,sans-serif; }
-    .wheel {
-      width:min(280px,70vw); height:min(280px,70vw); margin:0 auto 16px; border-radius:50%;
-      border:8px solid #3d5c42; background:
-        conic-gradient(#2a4a32 0 45deg,#1f8f3a 0 90deg,#2a4a32 0 135deg,#c9d48a 0 180deg,#2a4a32 0 225deg,#1f8f3a 0 270deg,#2a4a32 0 315deg,#7cb87c 0 360deg);
-      transition: transform 2.4s cubic-bezier(.15,.8,.2,1); box-shadow:0 0 0 4px #0d160f, 0 20px 50px rgba(0,0,0,.4);
-      position:relative;
-    }
-    .pin { width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:18px solid #e8f0e8; margin:0 auto -6px; position:relative; z-index:2; }
-    button { border:0; background:#7cb87c; color:#102014; font-weight:800; padding:12px 22px; border-radius:999px; cursor:pointer; font-family:system-ui,sans-serif; }
-    .credits { margin-top:14px; font-family:system-ui,sans-serif; color:#d4c56a; font-weight:700; }
-    .msg { margin-top:8px; min-height:1.2em; font-family:system-ui,sans-serif; font-size:14px; }
+    html, body { margin: 0; height: 100%; background: #0d0f0d; }
+    body { display: grid; grid-template-rows: auto 1fr; font-family: "Segoe UI", system-ui, sans-serif; }
+    .bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #1f3a24; color: #e8f0e8; }
+    .bar a { color: inherit; font-weight: 700; text-decoration: none; }
+    .bar span { margin-left: auto; font-size: 11px; opacity: .8; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Neon Wheel</h1>
-    <div class="sub">Local Betona demo · virtual credits only</div>
-    <div class="pin"></div>
-    <div class="wheel" id="wheel"></div>
-    <button type="button" id="spin">SPIN · 25</button>
-    <div class="credits">Credits: <span id="credits">2500</span></div>
-    <div class="msg" id="msg">Land on gold for the big win</div>
-  </div>
-  <script>
-    let credits = 2500, angle = 0, busy = false;
-    const bet = 25;
-    const prizes = [10, 50, 10, 200, 10, 50, 10, 80];
-    const $ = (id) => document.getElementById(id);
-    $("spin").onclick = () => {
-      if (busy) return;
-      if (credits < bet) { $("msg").textContent = "Out of credits — reload"; return; }
-      busy = true;
-      credits -= bet;
-      $("credits").textContent = String(credits);
-      const idx = Math.floor(Math.random() * 8);
-      const slice = 45;
-      angle += 1440 + (360 - idx * slice) - slice / 2;
-      $("wheel").style.transform = `rotate(${angle}deg)`;
-      setTimeout(() => {
-        const win = prizes[idx];
-        credits += win;
-        $("credits").textContent = String(credits);
-        $("msg").textContent = win >= 100 ? `Big win ${win}!` : `You won ${win}`;
-        busy = false;
-      }, 2500);
-    };
-  </script>
+  <nav class="bar"><a href="/casino.html">‹ Kazino</a><strong>Neon Wheel</strong><span>Kredite virtuale</span></nav>
+  <main id="game"></main>
+  <script src="/js/games/local-games.js?v=8"></script>
+  <script>window.BetonaLocalGames.mount("local-neon-wheel", document.getElementById("game"));</script>
 </body>
 </html>
