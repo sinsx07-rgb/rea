@@ -165,7 +165,22 @@ window.OfficeApp = (() => {
   }
 
   function pagePlayers() {
-    const players = OfficeStore.load().players;
+    if (window.BetonaDemo?.syncOfficePlayers) {
+      window.BetonaDemo.syncOfficePlayers(window.BetonaDemo.load());
+    }
+    const demo = window.BetonaDemo?.listAccounts?.() || [];
+    const players = demo.length
+      ? demo.map((a) => ({
+          username: a.username,
+          name: a.name,
+          surname: a.surname,
+          branch: a.branch,
+          credit: a.balance,
+          currency: a.currency || "EUR",
+          status: a.status,
+          lastLogin: a.lastLogin,
+        }))
+      : OfficeStore.load().players;
     return `
       <h1 class="page-title">Admin Lojtarët</h1>
       <div class="card">
@@ -189,6 +204,11 @@ window.OfficeApp = (() => {
   }
 
   function pagePayments() {
+    const players = (window.BetonaDemo?.listAccounts?.() || OfficeStore.load().players).map((p) => ({
+      username: p.username,
+      credit: p.balance != null ? p.balance : p.credit,
+    }));
+    const payments = OfficeStore.load().payments || [];
     return `
       <h1 class="page-title">Pagesat</h1>
       <div class="card">
@@ -196,16 +216,17 @@ window.OfficeApp = (() => {
         <div class="card-b">
           <form class="form-grid" data-pay-form>
             <label>Dega<select name="branch"><option>Tirana</option><option>Durres</option></select></label>
-            <label>Lojtari<input name="player" list="playerList" required /></label>
+            <label>Lojtari<input name="player" list="playerList" required maxlength="32" /></label>
             <label>Veprimi<select name="type"><option>Depozitim</option><option>Tërheqje</option></select></label>
-            <label>Shuma<input name="amount" type="number" step="0.01" required /></label>
-            <label class="full">Përshkrimi<input name="note" /></label>
+            <label>Shuma<input name="amount" type="number" step="0.01" min="0.01" required /></label>
+            <label class="full">Përshkrimi<input name="note" maxlength="200" /></label>
             <div class="full"><button class="btn" type="submit">Kryej Transaksionin</button></div>
           </form>
-          <datalist id="playerList">${OfficeStore.load().players.map((p) => `<option value="${escapeHtml(p.username)}">`).join("")}</datalist>
+          <datalist id="playerList">${players.map((p) => `<option value="${escapeHtml(p.username)}">`).join("")}</datalist>
+          <p style="font-size:12px;color:#8a9a8a;margin:8px 0 0">Bilancet ndahen me player front (i njëjti browser). Lojtarë: ${players.map((p) => `${escapeHtml(p.username)} ${money(p.credit)}`).join(" · ") || "—"}</p>
           <h3 style="margin:16px 0 8px;font-size:14px">Historiku</h3>
-          ${table(["Data", "Dega", "Lojtari", "Veprimi", "Shuma", "Përshkrimi"], OfficeStore.load().payments.map((p) =>
-            `<tr><td>${p.time}</td><td>${escapeHtml(p.branch)}</td><td>${p.player}</td><td>${p.type}</td><td>${money(p.amount)}</td><td>${p.note || ""}</td></tr>`
+          ${table(["Data", "Dega", "Lojtari", "Veprimi", "Shuma", "Përshkrimi"], payments.map((p) =>
+            `<tr><td>${escapeHtml(p.time)}</td><td>${escapeHtml(p.branch)}</td><td>${escapeHtml(p.player)}</td><td>${escapeHtml(p.type)}</td><td>${money(p.amount)}</td><td>${escapeHtml(p.note || "")}</td></tr>`
           ).join(""))}
         </div>
       </div>`;
@@ -213,7 +234,7 @@ window.OfficeApp = (() => {
 
   function pageFinanceReports() {
     const rows = OfficeStore.load().payments.map((p) =>
-      `<tr><td>${p.time}</td><td>manager</td><td>${escapeHtml(p.branch)}</td><td>${p.player}</td><td>Office</td><td>${p.type}</td><td>EUR</td><td>${money(p.amount)}</td><td>OK</td><td>${p.note || ""}</td></tr>`
+      `<tr><td>${escapeHtml(p.time)}</td><td>manager</td><td>${escapeHtml(p.branch)}</td><td>${escapeHtml(p.player)}</td><td>Office</td><td>${escapeHtml(p.type)}</td><td>EUR</td><td>${money(p.amount)}</td><td>OK</td><td>${escapeHtml(p.note || "")}</td></tr>`
     ).join("");
     return `
       <h1 class="page-title">Financa · Raporte</h1>
@@ -329,15 +350,56 @@ window.OfficeApp = (() => {
   }
 
   function pageTickets(mod) {
-    const rows = OfficeStore.load().tickets
-      .filter((t) => (mod === "virtuals" ? t.module === "virtuals" : t.module === "sports" || mod === "sports"))
-      .map((t) => `<tr><td>${escapeHtml(t.branch)}</td><td>${escapeHtml(t.player)}</td><td>${escapeHtml(t.ticket)}</td><td>${t.bets}</td><td>${money(t.played)}</td><td>${money(t.won)}</td><td>0.00</td><td>${escapeHtml(t.time)}</td><td>${escapeHtml(t.status)}</td><td>${money(t.played)}</td></tr>`)
-      .join("");
+    const demoTickets = window.BetonaDemo?.listTickets?.({}) || [];
+    const officeTickets = OfficeStore.load().tickets || [];
+    // Prefer shared backend tickets; merge unique office samples
+    const byKey = new Map();
+    demoTickets.forEach((t) => byKey.set(t.ticket || t.id, {
+      id: t.id,
+      branch: t.branch,
+      player: t.player,
+      ticket: t.ticket,
+      bets: t.bets,
+      played: t.stake ?? t.played,
+      won: t.won,
+      status: t.status,
+      time: t.timeDisplay || t.time,
+      module: t.module || "sports",
+      live: true,
+    }));
+    officeTickets.forEach((t) => {
+      if (!byKey.has(t.ticket)) byKey.set(t.ticket, { ...t, live: false });
+    });
+    const list = [...byKey.values()].filter((t) =>
+      mod === "virtuals" ? t.module === "virtuals" : t.module === "sports" || !t.module || mod === "sports"
+    );
+    const rows = list.map((t) => {
+      const actions = t.status === "Aktive" && t.live
+        ? `<div class="row-actions">
+            <button type="button" class="btn sm" data-settle="${escapeHtml(t.id)}" data-outcome="win">Fitim</button>
+            <button type="button" class="btn sm ghost" data-settle="${escapeHtml(t.id)}" data-outcome="lose">Humbje</button>
+            <button type="button" class="btn sm ghost" data-settle="${escapeHtml(t.id)}" data-outcome="void">Anulo</button>
+          </div>`
+        : "—";
+      return `<tr>
+        <td>${escapeHtml(t.branch)}</td>
+        <td>${escapeHtml(t.player)}</td>
+        <td>${escapeHtml(t.ticket)}</td>
+        <td>${Number(t.bets || 0)}</td>
+        <td>${money(t.played)}</td>
+        <td>${money(t.won)}</td>
+        <td>0.00</td>
+        <td>${escapeHtml(t.time)}</td>
+        <td><span class="badge ${t.status === "Fituese" ? "ok" : t.status === "Aktive" ? "warn" : ""}">${escapeHtml(t.status)}</span></td>
+        <td>${actions}</td>
+      </tr>`;
+    }).join("");
     return `
       <h1 class="page-title">Raport Biletash</h1>
       <div class="card"><div class="card-b">
-        ${filterBar(`<label>Gjendja<select><option>Të gjitha</option><option>Aktive</option><option>Fituese</option><option>Humbur</option></select></label>`)}
-        ${table(["Dega", "Lojtari", "Nr.Bilete", "Nr.Bastesh", "Luajtur", "Fituar", "Bonus", "Koha", "Gjendja", "TOTALI"], rows)}
+        ${filterBar(`<label>Gjendja<select><option>Të gjitha</option><option>Aktive</option><option>Fituese</option><option>Humbur</option><option>Anuluar</option></select></label>`)}
+        <p style="font-size:12px;color:#8a9a8a;margin:0 0 10px">Settle / void updates the shared player balance in this browser.</p>
+        ${table(["Dega", "Lojtari", "Nr.Bilete", "Nr.Bastesh", "Luajtur", "Fituar", "Bonus", "Koha", "Gjendja", "Veprime"], rows)}
       </div></div>`;
   }
 
@@ -483,21 +545,57 @@ window.OfficeApp = (() => {
     root.querySelector("[data-player-form]")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const username = window.BetonaDemo?.sanitizeUsername
+        ? window.BetonaDemo.sanitizeUsername(fd.get("username"))
+        : String(fd.get("username") || "").trim();
+      const credit = Number(fd.get("credit") || 0);
+      if (!username) return;
+      if (window.BetonaDemo?.register) {
+        const existing = window.BetonaDemo.listAccounts().some((a) => a.username.toLowerCase() === username.toLowerCase());
+        if (!existing) {
+          const res = window.BetonaDemo.register({
+            username,
+            password: "demo",
+            name: String(fd.get("name") || username).slice(0, 40),
+          });
+          if (!res.ok) {
+            alert(res.error || "Could not create player");
+            return;
+          }
+          // Align starting credit with Office form (register grants 25; adjust delta)
+          const bal = window.BetonaDemo.getBalance(username);
+          const delta = Number((credit - bal).toFixed(2));
+          if (delta !== 0) {
+            window.BetonaDemo.adjustBalance(username, delta, {
+              type: delta > 0 ? "Depozitim" : "Tërheqje",
+              note: "Office create adjust",
+              source: "office",
+            });
+          }
+        }
+      }
       OfficeStore.update((s) => {
-        s.players.push({
-          id: "p" + Date.now(),
-          username: String(fd.get("username")),
-          name: String(fd.get("name") || ""),
-          surname: String(fd.get("surname") || ""),
-          branch: String(fd.get("branch") || "Tirana"),
-          credit: Number(fd.get("credit") || 0),
-          currency: "EUR",
-          status: String(fd.get("status") || "Aktiv"),
-          registered: new Date().toISOString().slice(0, 10),
-          lastLogin: "—",
+        if (!s.players.some((p) => p.username === username)) {
+          s.players.push({
+            id: "p" + Date.now(),
+            username,
+            name: String(fd.get("name") || "").slice(0, 40),
+            surname: String(fd.get("surname") || "").slice(0, 40),
+            branch: String(fd.get("branch") || "Tirana"),
+            credit: Number(credit.toFixed(2)),
+            currency: "EUR",
+            status: String(fd.get("status") || "Aktiv"),
+            registered: new Date().toISOString().slice(0, 10),
+            lastLogin: "—",
+          });
+        }
+        s.feeds.unshift({
+          id: "f" + Date.now(),
+          time: new Date().toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" }),
+          text: `Lojtar i ri: ${username}`,
         });
-        s.feeds.unshift({ id: "f" + Date.now(), time: new Date().toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" }), text: `Lojtar i ri: ${fd.get("username")}` });
       });
+      window.BetonaDemo?.syncOfficePlayers?.(window.BetonaDemo.load());
       route();
     });
 
@@ -505,37 +603,60 @@ window.OfficeApp = (() => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const amount = Number(fd.get("amount") || 0);
-      const player = String(fd.get("player"));
+      const player = window.BetonaDemo?.sanitizeUsername
+        ? window.BetonaDemo.sanitizeUsername(fd.get("player"))
+        : String(fd.get("player") || "").trim();
       const type = String(fd.get("type"));
-      OfficeStore.update((s) => {
-        const p = s.players.find((x) => x.username === player);
-        if (p) {
-          if (type === "Depozitim") p.credit = Number((p.credit + amount).toFixed(2));
-          else p.credit = Math.max(0, Number((p.credit - amount).toFixed(2)));
+      const note = String(fd.get("note") || "").slice(0, 200);
+      const branch = String(fd.get("branch") || "Tirana");
+      if (!player || !(amount > 0)) {
+        alert("Lojtari / shuma e pavlefshme");
+        return;
+      }
+      if (window.BetonaDemo) {
+        const res = type === "Depozitim"
+          ? window.BetonaDemo.deposit(player, amount, { source: "office", note, branch })
+          : window.BetonaDemo.withdraw(player, amount, { source: "office", note, branch });
+        if (!res.ok) {
+          alert(res.error || "Transaksioni dështoi");
+          return;
         }
-        s.payments.unshift({
-          id: "pay" + Date.now(),
-          branch: String(fd.get("branch")),
-          player,
-          type,
-          amount,
-          note: String(fd.get("note") || ""),
-          time: new Date().toLocaleString("sq-AL", { hour12: false }),
-        });
-        s.feeds.unshift({ id: "f" + Date.now(), time: new Date().toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" }), text: `${type} ${amount.toFixed(2)} EUR (${player})` });
-      });
-      // sync player site session balance if same user
-      try {
-        const sess = JSON.parse(localStorage.getItem("betona.session") || "null");
-        if (sess && sess.user === player) {
-          const p = OfficeStore.load().players.find((x) => x.username === player);
+      } else {
+        OfficeStore.update((s) => {
+          const p = s.players.find((x) => x.username === player);
           if (p) {
-            sess.balance = p.credit;
-            localStorage.setItem("betona.session", JSON.stringify(sess));
+            if (type === "Depozitim") p.credit = Number((p.credit + amount).toFixed(2));
+            else p.credit = Math.max(0, Number((p.credit - amount).toFixed(2)));
           }
-        }
-      } catch {}
+          s.payments.unshift({
+            id: "pay" + Date.now(),
+            branch,
+            player,
+            type,
+            amount,
+            note,
+            time: new Date().toLocaleString("sq-AL", { hour12: false }),
+          });
+        });
+      }
       route();
+    });
+
+    root.querySelectorAll("[data-settle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-settle");
+        const outcome = btn.getAttribute("data-outcome");
+        if (!window.BetonaDemo?.settleTicket) {
+          alert("Shared backend unavailable");
+          return;
+        }
+        const res = window.BetonaDemo.settleTicket(id, outcome, { by: "office", source: "office" });
+        if (!res.ok) {
+          alert(res.error || "Settle failed");
+          return;
+        }
+        route();
+      });
     });
 
     root.querySelector("[data-branch-form]")?.addEventListener("submit", (e) => {

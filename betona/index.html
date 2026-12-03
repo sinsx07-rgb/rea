@@ -9,25 +9,50 @@
 </head>
 <body>
   <main class="login-page">
-    <form class="login-card" id="loginForm">
+    <div class="login-card">
       <div style="text-align:center;font-weight:800;font-size:22px;margin-bottom:8px">BET<span style="color:#c9c48a">ONA</span></div>
-      <h1>Hyrje</h1>
-      <p class="lead">Demo — çdo emër / fjalëkalim</p>
-      <div class="field">
-        <label for="user">Përdoruesi</label>
-        <input id="user" name="user" type="text" autocomplete="username" required />
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="active" data-auth-tab="login">Hyrje</button>
+        <button type="button" data-auth-tab="register">Regjistrohu</button>
       </div>
-      <div class="field">
-        <label for="pass">Fjalëkalimi</label>
-        <input id="pass" name="pass" type="password" autocomplete="current-password" required />
-      </div>
-      <div class="row-between">
-        <label><input type="checkbox" /> Më mbaj mend</label>
-        <select><option>Albanian</option><option>English</option></select>
-      </div>
-      <button class="btn-primary" type="submit">Login</button>
-    </form>
+      <form id="loginForm">
+        <h1>Hyrje</h1>
+        <p class="lead">Demo e mbyllur — llogari + bilanc i përbashkët me Office</p>
+        <div class="field">
+          <label for="user">Përdoruesi</label>
+          <input id="user" name="user" type="text" autocomplete="username" required minlength="3" maxlength="32" />
+        </div>
+        <div class="field">
+          <label for="pass">Fjalëkalimi</label>
+          <input id="pass" name="pass" type="password" autocomplete="current-password" required minlength="3" maxlength="64" />
+        </div>
+        <p class="lead" style="font-size:12px;margin:0 0 8px">Seed: <code>arlind</code> / <code>demo</code> · <code>mysafir</code> / <code>demo</code></p>
+        <div class="row-between">
+          <label><input type="checkbox" /> Më mbaj mend</label>
+          <select aria-label="Gjuha"><option>Albanian</option><option>English</option></select>
+        </div>
+        <button class="btn-primary" type="submit">Login</button>
+      </form>
+      <form id="registerForm" hidden>
+        <h1>Regjistrohu</h1>
+        <p class="lead">Krijo llogari demo · bonus fillestar 25 EUR</p>
+        <div class="field">
+          <label for="reg-name">Emri</label>
+          <input id="reg-name" name="name" type="text" autocomplete="name" maxlength="40" />
+        </div>
+        <div class="field">
+          <label for="reg-user">Përdoruesi</label>
+          <input id="reg-user" name="user" type="text" autocomplete="username" required minlength="3" maxlength="32" />
+        </div>
+        <div class="field">
+          <label for="reg-pass">Fjalëkalimi</label>
+          <input id="reg-pass" name="pass" type="password" autocomplete="new-password" required minlength="3" maxlength="64" />
+        </div>
+        <button class="btn-primary" type="submit">Krijo llogari</button>
+      </form>
+    </div>
   </main>
+  <script src="js/demo-backend.js"></script>
   <script src="js/api/config.js"></script>
   <script src="js/api/sports.js"></script>
   <script src="js/api/casino.js"></script>

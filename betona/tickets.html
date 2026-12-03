@@ -20,31 +20,15 @@
     <button type="button" class="chip">Periudha</button>
     <button type="button" class="ok" aria-label="Apliko">✓</button>
   </div>
-  <div class="empty-bar">Nuk ka të dhëna!</div>
-  <div class="page">
-    <button type="button" class="btn-ghost" style="width:100%;min-height:44px" onclick="scrollTo(0,0)">Kthehu në krye</button>
-    <section class="cfg-page">
-      <h2>Konfigurime</h2>
-      <div class="cfg-grid">
-        <select aria-label="Gjuha"><option>Gjuha</option><option>Albanian</option><option>English</option></select>
-        <select aria-label="Formati"><option>Formati i Koeficientëve</option><option>Decimal</option></select>
-        <select aria-label="Tema"><option>Tema</option><option>Errët</option></select>
-        <select aria-label="TimeZone"><option>TimeZone</option><option>Europe/Tirane</option></select>
-      </div>
-    </section>
-    <div class="footer-links" style="grid-template-columns:1fr 1fr">
-      <a href="sports.html">Baste Sportive</a>
-      <a href="live.html">Baste Live</a>
-      <a href="casino.html">Casino</a>
-      <a href="virtuals.html">Virtuale</a>
-    </div>
-  </div>
+  <div class="page" data-tickets-list></div>
+  <script src="js/demo-backend.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/app.js"></script>
   <script>
     Betona.requireAuth();
     Betona.renderHeader("tickets");
-      BetonaIcons.mountAll();
+    Betona.renderTickets();
+    BetonaIcons.mountAll();
   </script>
 </body>
 </html>
