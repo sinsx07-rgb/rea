@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Betona Admin — Stories</title>
-  <link rel="stylesheet" href="../css/betona.css" />
+  <link rel="stylesheet" href="../css/betona.css?v=7" />
   <style>
     body { background: #101010; color: #eee; font-family: system-ui, sans-serif; margin: 0; }
     .admin-wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
@@ -80,6 +80,7 @@
     <div id="list"></div>
   </div>
 
+  <script src="../js/ui.js?v=7"></script>
   <script src="../js/stories.js"></script>
   <script>
     function fileToDataUrl(file) {
@@ -153,12 +154,19 @@
           }];
           BetonaStories.save(all);
           render();
-          alert("U ruajt. Rifresko player site për ta parë.");
+          BetonaUI.toast({ kind: "success", title: "Story u ruajt", message: "Rifresko faqen e lojtarit për ta parë." });
         });
-        card.querySelector("[data-del]")?.addEventListener("click", () => {
-          if (!confirm("Fshi këtë story?")) return;
+        card.querySelector("[data-del]")?.addEventListener("click", async () => {
+          const ok = await BetonaUI.confirm({
+            title: "Fshi story?",
+            message: "Ky veprim nuk mund të kthehet.",
+            confirmLabel: "Fshi",
+            danger: true,
+          });
+          if (!ok) return;
           BetonaStories.save(BetonaStories.load().filter((x) => x.id !== id));
           render();
+          BetonaUI.toast({ kind: "info", title: "Story u fshi" });
         });
         card.querySelector("[data-circle-file]")?.addEventListener("change", async (e) => {
           const file = e.target.files?.[0];

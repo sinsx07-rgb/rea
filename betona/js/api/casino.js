@@ -78,10 +78,10 @@
     return [
       {
         id: "local-fruit-rush",
-        name: "Fruit Rush (Betona)",
-        provider: "Betona Local",
+        name: "Fruit Rush",
+        provider: "Betona Originals",
         category: "slot",
-        artworkUrl: "",
+        artworkUrl: "/img/casino/fruit-rush.svg",
         embedUrl: "/casino/local-fruit.html",
         playUrl: "/casino/local-fruit.html",
         source: "local",
@@ -90,10 +90,10 @@
       },
       {
         id: "local-neon-wheel",
-        name: "Neon Wheel (Betona)",
-        provider: "Betona Local",
+        name: "Neon Wheel",
+        provider: "Betona Originals",
         category: "slot",
-        artworkUrl: "",
+        artworkUrl: "/img/casino/neon-wheel.svg",
         embedUrl: "/casino/local-wheel.html",
         playUrl: "/casino/local-wheel.html",
         source: "local",

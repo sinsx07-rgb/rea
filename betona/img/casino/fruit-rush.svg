@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" width="480" height="320" role="img" aria-label="Fruit Rush">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#3f7a46"/>
+      <stop offset="0.55" stop-color="#1d3d23"/>
+      <stop offset="1" stop-color="#0c1a0f"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff2b0"/>
+      <stop offset="0.45" stop-color="#e8c65a"/>
+      <stop offset="1" stop-color="#a7791f"/>
+    </linearGradient>
+    <linearGradient id="reel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9ded9"/>
+      <stop offset="0.18" stop-color="#ffffff"/>
+      <stop offset="0.82" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfd5cf"/>
+    </linearGradient>
+    <radialGradient id="cherry" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#ff7a7a"/>
+      <stop offset="0.5" stop-color="#d81b2c"/>
+      <stop offset="1" stop-color="#7a0b16"/>
+    </radialGradient>
+    <radialGradient id="lemon" cx="38%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#fff7a8"/>
+      <stop offset="0.55" stop-color="#f4d321"/>
+      <stop offset="1" stop-color="#b38a09"/>
+    </radialGradient>
+    <linearGradient id="seven" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5a4f"/>
+      <stop offset="1" stop-color="#a3121b"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="480" height="320" fill="url(#bg)"/>
+  <g opacity="0.12" fill="#e8ffd8">
+    <path d="M240 120 L60 -20 L120 -20 Z"/>
+    <path d="M240 120 L200 -20 L280 -20 Z"/>
+    <path d="M240 120 L360 -20 L420 -20 Z"/>
+    <path d="M240 120 L-20 60 L-20 120 Z"/>
+    <path d="M240 120 L500 60 L500 120 Z"/>
+  </g>
+  <g fill="#ffe98a" opacity="0.8">
+    <circle cx="44" cy="40" r="2.5"/><circle cx="430" cy="34" r="3"/><circle cx="398" cy="78" r="1.8"/>
+    <circle cx="82" cy="92" r="1.6"/><circle cx="452" cy="132" r="2"/><circle cx="24" cy="150" r="2"/>
+  </g>
+
+  <g filter="url(#soft)">
+    <rect x="58" y="58" width="364" height="150" rx="22" fill="url(#gold)"/>
+    <rect x="68" y="68" width="344" height="130" rx="16" fill="#3b1d0e"/>
+  </g>
+  <rect x="78" y="76" width="104" height="114" rx="10" fill="url(#reel)"/>
+  <rect x="188" y="76" width="104" height="114" rx="10" fill="url(#reel)"/>
+  <rect x="298" y="76" width="104" height="114" rx="10" fill="url(#reel)"/>
+
+  <!-- cherries -->
+  <g transform="translate(130 136)">
+    <path d="M-4 -40 C 6 -30, 10 -18, 14 0" stroke="#2e6b2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M-4 -40 C -14 -26, -18 -14, -18 4" stroke="#2e6b2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M-4 -40 C 10 -50, 26 -48, 32 -38 C 20 -34, 8 -36, -4 -40 Z" fill="#4caf50"/>
+    <circle cx="-18" cy="16" r="20" fill="url(#cherry)"/>
+    <circle cx="16" cy="12" r="20" fill="url(#cherry)"/>
+    <ellipse cx="-24" cy="9" rx="5" ry="3.5" fill="#fff" opacity="0.7"/>
+    <ellipse cx="10" cy="5" rx="5" ry="3.5" fill="#fff" opacity="0.7"/>
+  </g>
+
+  <!-- lucky seven -->
+  <g transform="translate(240 133)">
+    <path d="M-30 -36 H32 V-22 C 14 -4, 4 14, 0 40 H-20 C -16 14, -4 -6, 12 -20 H-30 Z" fill="url(#seven)" stroke="#5e0a10" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-24 -31 H24" stroke="#ffd0c8" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- lemon -->
+  <g transform="translate(350 134)">
+    <ellipse cx="0" cy="0" rx="36" ry="27" fill="url(#lemon)" transform="rotate(-18)"/>
+    <path d="M-36 9 l-8 3 l6 -9 Z M36 -9 l8 -3 l-6 9 Z" fill="#c9a10f"/>
+    <path d="M6 -26 C 18 -40, 34 -38, 38 -30 C 26 -26, 16 -24, 6 -26 Z" fill="#4caf50"/>
+    <ellipse cx="-12" cy="-10" rx="9" ry="4.5" fill="#fff" opacity="0.6" transform="rotate(-18)"/>
+  </g>
+
+  <rect x="68" y="128" width="344" height="3" fill="#e8c65a" opacity="0.55"/>
+
+  <g text-anchor="middle" font-family="'Arial Black', 'Segoe UI', system-ui, sans-serif" font-weight="900">
+    <text x="240" y="272" font-size="50" fill="#3b1d0e" stroke="#3b1d0e" stroke-width="10" stroke-linejoin="round" letter-spacing="2">FRUIT RUSH</text>
+    <text x="240" y="272" font-size="50" fill="url(#gold)" letter-spacing="2">FRUIT RUSH</text>
+    <text x="240" y="300" font-size="13" fill="#cfe6c9" letter-spacing="5" font-weight="700">BETONA ORIGINALS</text>
+  </g>
+</svg>

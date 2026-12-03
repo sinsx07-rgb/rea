@@ -165,65 +165,52 @@ window.OfficeApp = (() => {
   }
 
   function pagePlayers() {
-    if (window.BetonaDemo?.syncOfficePlayers) {
-      window.BetonaDemo.syncOfficePlayers(window.BetonaDemo.load());
-    }
-    const demo = window.BetonaDemo?.listAccounts?.() || [];
-    const players = demo.length
-      ? demo.map((a) => ({
-          username: a.username,
-          name: a.name,
-          surname: a.surname,
-          branch: a.branch,
-          credit: a.balance,
-          currency: a.currency || "EUR",
-          status: a.status,
-          lastLogin: a.lastLogin,
-        }))
-      : OfficeStore.load().players;
+    const players = window.BetonaDemo.listAccounts();
+    const origin = { office: "Office", player: "Regjistrim" };
     return `
       <h1 class="page-title">Admin Lojtarët</h1>
       <div class="card">
-        <div class="tabs"><button class="active" type="button">Administrimi i Lojtarëve</button><button type="button">Veprime në Masë</button></div>
+        <div class="tabs"><button class="active" type="button">Administrimi i Lojtarëve</button></div>
         <div class="card-b">
-          ${table(["Lojtari", "Emri", "Dega", "Krediti", "Status", "Logini Fundit"], players.map((p) =>
-            `<tr><td>${escapeHtml(p.username)}</td><td>${escapeHtml(p.name)} ${escapeHtml(p.surname)}</td><td>${escapeHtml(p.branch)}</td><td>${money(p.credit)} ${escapeHtml(p.currency)}</td><td>${escapeHtml(p.status)}</td><td>${escapeHtml(p.lastLogin)}</td></tr>`
+          ${table(["Lojtari", "Emri", "Dega", "Krediti", "Status", "Krijuar nga", "Logini Fundit"], players.map((p) =>
+            `<tr data-player-row="${escapeHtml(p.username)}"><td>${escapeHtml(p.username)}</td><td>${escapeHtml(p.name)} ${escapeHtml(p.surname)}</td><td>${escapeHtml(p.branch)}</td><td>${money(p.balance)} ${escapeHtml(p.currency)}</td><td><span class="badge ${p.status === "Aktiv" ? "ok" : ""}">${escapeHtml(p.status)}</span></td><td>${escapeHtml(origin[p.createdBy] || p.createdBy)}</td><td>${escapeHtml(p.lastLogin)}</td></tr>`
           ).join(""))}
-          <h3 style="margin:16px 0 8px;font-size:14px">Shto Lojtar</h3>
-          <form class="form-grid" data-player-form>
+          <h3 style="margin:16px 0 4px;font-size:14px">Shto Lojtar</h3>
+          <p class="hint">Lojtari hyn në faqen e lojtarit me përdoruesin dhe fjalëkalimin e vendosur këtu.</p>
+          <form class="form-grid" data-player-form autocomplete="off" novalidate>
             <label>Dega<select name="branch"><option>Tirana</option><option>Durres</option></select></label>
-            <label>Lojtari<input name="username" required /></label>
-            <label>Emri<input name="name" /></label>
-            <label>Mbiemri<input name="surname" /></label>
-            <label>Krediti<input name="credit" type="number" step="0.01" value="0" /></label>
+            <label>Lojtari<input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\\-@]{3,32}" autocomplete="off" /></label>
+            <label>Fjalëkalimi<input name="password" type="password" required minlength="${window.BetonaDemo.PASSWORD_MIN}" maxlength="64" autocomplete="new-password" /></label>
+            <label>Emri<input name="name" maxlength="40" /></label>
+            <label>Mbiemri<input name="surname" maxlength="40" /></label>
+            <label>Krediti fillestar (EUR)<input name="credit" type="number" step="0.01" min="0" value="0" /></label>
             <label>Status<select name="status"><option>Aktiv</option><option>Jo Aktiv</option></select></label>
-            <div class="full"><button class="btn" type="submit">Ruaj Ndryshimet</button></div>
+            <p class="form-error full" data-form-error role="alert" hidden></p>
+            <div class="full"><button class="btn" type="submit">Krijo Lojtarin</button></div>
           </form>
         </div>
       </div>`;
   }
 
   function pagePayments() {
-    const players = (window.BetonaDemo?.listAccounts?.() || OfficeStore.load().players).map((p) => ({
-      username: p.username,
-      credit: p.balance != null ? p.balance : p.credit,
-    }));
+    const players = window.BetonaDemo.listAccounts();
     const payments = OfficeStore.load().payments || [];
     return `
       <h1 class="page-title">Pagesat</h1>
       <div class="card">
         <div class="tabs"><button class="active" type="button">Pagesat</button><button type="button">Cashier</button></div>
         <div class="card-b">
-          <form class="form-grid" data-pay-form>
+          <form class="form-grid" data-pay-form novalidate>
             <label>Dega<select name="branch"><option>Tirana</option><option>Durres</option></select></label>
             <label>Lojtari<input name="player" list="playerList" required maxlength="32" /></label>
             <label>Veprimi<select name="type"><option>Depozitim</option><option>Tërheqje</option></select></label>
             <label>Shuma<input name="amount" type="number" step="0.01" min="0.01" required /></label>
             <label class="full">Përshkrimi<input name="note" maxlength="200" /></label>
+            <p class="form-error full" data-form-error role="alert" hidden></p>
             <div class="full"><button class="btn" type="submit">Kryej Transaksionin</button></div>
           </form>
           <datalist id="playerList">${players.map((p) => `<option value="${escapeHtml(p.username)}">`).join("")}</datalist>
-          <p style="font-size:12px;color:#8a9a8a;margin:8px 0 0">Bilancet ndahen me player front (i njëjti browser). Lojtarë: ${players.map((p) => `${escapeHtml(p.username)} ${money(p.credit)}`).join(" · ") || "—"}</p>
+          <p class="hint">Bilancet ndahen me faqen e lojtarit (i njëjti browser). Lojtarë: ${players.map((p) => `${escapeHtml(p.username)} ${money(p.balance)}`).join(" · ") || "— krijo një te Admin Lojtarët"}</p>
           <h3 style="margin:16px 0 8px;font-size:14px">Historiku</h3>
           ${table(["Data", "Dega", "Lojtari", "Veprimi", "Shuma", "Përshkrimi"], payments.map((p) =>
             `<tr><td>${escapeHtml(p.time)}</td><td>${escapeHtml(p.branch)}</td><td>${escapeHtml(p.player)}</td><td>${escapeHtml(p.type)}</td><td>${money(p.amount)}</td><td>${escapeHtml(p.note || "")}</td></tr>`
@@ -350,31 +337,9 @@ window.OfficeApp = (() => {
   }
 
   function pageTickets(mod) {
-    const demoTickets = window.BetonaDemo?.listTickets?.({}) || [];
-    const officeTickets = OfficeStore.load().tickets || [];
-    // Prefer shared backend tickets; merge unique office samples
-    const byKey = new Map();
-    demoTickets.forEach((t) => byKey.set(t.ticket || t.id, {
-      id: t.id,
-      branch: t.branch,
-      player: t.player,
-      ticket: t.ticket,
-      bets: t.bets,
-      played: t.stake ?? t.played,
-      won: t.won,
-      status: t.status,
-      time: t.timeDisplay || t.time,
-      module: t.module || "sports",
-      live: true,
-    }));
-    officeTickets.forEach((t) => {
-      if (!byKey.has(t.ticket)) byKey.set(t.ticket, { ...t, live: false });
-    });
-    const list = [...byKey.values()].filter((t) =>
-      mod === "virtuals" ? t.module === "virtuals" : t.module === "sports" || !t.module || mod === "sports"
-    );
+    const list = window.BetonaDemo.listTickets({ module: mod });
     const rows = list.map((t) => {
-      const actions = t.status === "Aktive" && t.live
+      const actions = t.status === "Aktive"
         ? `<div class="row-actions">
             <button type="button" class="btn sm" data-settle="${escapeHtml(t.id)}" data-outcome="win">Fitim</button>
             <button type="button" class="btn sm ghost" data-settle="${escapeHtml(t.id)}" data-outcome="lose">Humbje</button>
@@ -386,25 +351,24 @@ window.OfficeApp = (() => {
         <td>${escapeHtml(t.player)}</td>
         <td>${escapeHtml(t.ticket)}</td>
         <td>${Number(t.bets || 0)}</td>
-        <td>${money(t.played)}</td>
+        <td>${money(t.stake)}</td>
         <td>${money(t.won)}</td>
-        <td>0.00</td>
-        <td>${escapeHtml(t.time)}</td>
-        <td><span class="badge ${t.status === "Fituese" ? "ok" : t.status === "Aktive" ? "warn" : ""}">${escapeHtml(t.status)}</span></td>
+        <td>${money(t.potential)}</td>
+        <td>${escapeHtml(t.timeDisplay || t.time)}</td>
+        <td><span class="badge ${t.status === "Fituese" ? "ok" : t.status === "Aktive" ? "warn" : t.status === "Humbur" ? "bad" : ""}">${escapeHtml(t.status)}</span></td>
         <td>${actions}</td>
       </tr>`;
     }).join("");
     return `
       <h1 class="page-title">Raport Biletash</h1>
       <div class="card"><div class="card-b">
-        ${filterBar(`<label>Gjendja<select><option>Të gjitha</option><option>Aktive</option><option>Fituese</option><option>Humbur</option><option>Anuluar</option></select></label>`)}
-        <p style="font-size:12px;color:#8a9a8a;margin:0 0 10px">Settle / void updates the shared player balance in this browser.</p>
-        ${table(["Dega", "Lojtari", "Nr.Bilete", "Nr.Bastesh", "Luajtur", "Fituar", "Bonus", "Koha", "Gjendja", "Veprime"], rows)}
+        <p class="hint">Fitim / Humbje / Anulo përditëson bilancin e lojtarit (i njëjti browser).</p>
+        ${table(["Dega", "Lojtari", "Nr.Bilete", "Nr.Bastesh", "Luajtur", "Fituar", "Mundshëm", "Koha", "Gjendja", "Veprime"], rows)}
       </div></div>`;
   }
 
   function pagePokerTx() {
-    return `<h1 class="page-title">Poker · Transaksione</h1><div class="card"><div class="card-b">${filterBar()}${table(["Data", "Lojtari", "Tipi", "Shuma"], `<tr><td>2026-03-01</td><td>mysafir</td><td>Buy-in</td><td>20.00</td></tr>`)}</div></div>`;
+    return `<h1 class="page-title">Poker · Transaksione</h1><div class="card"><div class="card-b">${filterBar()}${table(["Data", "Lojtari", "Tipi", "Shuma"], "")}</div></div>`;
   }
   function pagePokerHands() {
     return `<h1 class="page-title">Historiku i Duarve</h1><div class="card"><div class="card-b">${filterBar()}${table(["Data", "Lojtari", "Tavolina", "Luajtur", "Fituar", "Rake"], OfficeStore.load().pokerHands.map((h) =>
@@ -542,120 +506,110 @@ window.OfficeApp = (() => {
       route();
     });
 
-    root.querySelector("[data-player-form]")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const username = window.BetonaDemo?.sanitizeUsername
-        ? window.BetonaDemo.sanitizeUsername(fd.get("username"))
-        : String(fd.get("username") || "").trim();
-      const credit = Number(fd.get("credit") || 0);
-      if (!username) return;
-      if (window.BetonaDemo?.register) {
-        const existing = window.BetonaDemo.listAccounts().some((a) => a.username.toLowerCase() === username.toLowerCase());
-        if (!existing) {
-          const res = window.BetonaDemo.register({
-            username,
-            password: "demo",
-            name: String(fd.get("name") || username).slice(0, 40),
-          });
-          if (!res.ok) {
-            alert(res.error || "Could not create player");
-            return;
-          }
-          // Align starting credit with Office form (register grants 25; adjust delta)
-          const bal = window.BetonaDemo.getBalance(username);
-          const delta = Number((credit - bal).toFixed(2));
-          if (delta !== 0) {
-            window.BetonaDemo.adjustBalance(username, delta, {
-              type: delta > 0 ? "Depozitim" : "Tërheqje",
-              note: "Office create adjust",
-              source: "office",
-            });
-          }
-        }
-      }
-      OfficeStore.update((s) => {
-        if (!s.players.some((p) => p.username === username)) {
-          s.players.push({
-            id: "p" + Date.now(),
-            username,
-            name: String(fd.get("name") || "").slice(0, 40),
-            surname: String(fd.get("surname") || "").slice(0, 40),
-            branch: String(fd.get("branch") || "Tirana"),
-            credit: Number(credit.toFixed(2)),
-            currency: "EUR",
-            status: String(fd.get("status") || "Aktiv"),
-            registered: new Date().toISOString().slice(0, 10),
-            lastLogin: "—",
-          });
-        }
-        s.feeds.unshift({
-          id: "f" + Date.now(),
-          time: new Date().toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" }),
-          text: `Lojtar i ri: ${username}`,
-        });
-      });
-      window.BetonaDemo?.syncOfficePlayers?.(window.BetonaDemo.load());
-      route();
-    });
+    const formError = (form) => {
+      const slot = form.querySelector("[data-form-error]");
+      form.addEventListener("input", () => { if (slot) slot.hidden = true; });
+      return (msg) => {
+        if (!slot) return;
+        slot.textContent = msg || "";
+        slot.hidden = !msg;
+      };
+    };
 
-    root.querySelector("[data-pay-form]")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const amount = Number(fd.get("amount") || 0);
-      const player = window.BetonaDemo?.sanitizeUsername
-        ? window.BetonaDemo.sanitizeUsername(fd.get("player"))
-        : String(fd.get("player") || "").trim();
-      const type = String(fd.get("type"));
-      const note = String(fd.get("note") || "").slice(0, 200);
-      const branch = String(fd.get("branch") || "Tirana");
-      if (!player || !(amount > 0)) {
-        alert("Lojtari / shuma e pavlefshme");
-        return;
-      }
-      if (window.BetonaDemo) {
-        const res = type === "Depozitim"
-          ? window.BetonaDemo.deposit(player, amount, { source: "office", note, branch })
-          : window.BetonaDemo.withdraw(player, amount, { source: "office", note, branch });
-        if (!res.ok) {
-          alert(res.error || "Transaksioni dështoi");
-          return;
-        }
-      } else {
-        OfficeStore.update((s) => {
-          const p = s.players.find((x) => x.username === player);
-          if (p) {
-            if (type === "Depozitim") p.credit = Number((p.credit + amount).toFixed(2));
-            else p.credit = Math.max(0, Number((p.credit - amount).toFixed(2)));
-          }
-          s.payments.unshift({
-            id: "pay" + Date.now(),
-            branch,
-            player,
-            type,
-            amount,
-            note,
-            time: new Date().toLocaleString("sq-AL", { hour12: false }),
-          });
+    const playerForm = root.querySelector("[data-player-form]");
+    if (playerForm) {
+      const showError = formError(playerForm);
+      playerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(playerForm);
+        const res = window.BetonaDemo.createPlayer({
+          username: String(fd.get("username") || ""),
+          password: String(fd.get("password") || ""),
+          name: String(fd.get("name") || ""),
+          surname: String(fd.get("surname") || ""),
+          branch: String(fd.get("branch") || "Tirana"),
+          credit: Number(fd.get("credit") || 0),
+          status: String(fd.get("status") || "Aktiv"),
         });
-      }
-      route();
-    });
-
-    root.querySelectorAll("[data-settle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-settle");
-        const outcome = btn.getAttribute("data-outcome");
-        if (!window.BetonaDemo?.settleTicket) {
-          alert("Shared backend unavailable");
-          return;
-        }
-        const res = window.BetonaDemo.settleTicket(id, outcome, { by: "office", source: "office" });
         if (!res.ok) {
-          alert(res.error || "Settle failed");
+          showError(res.error);
           return;
         }
         route();
+        BetonaUI.toast({
+          kind: "success",
+          title: `Lojtari ${res.account.username} u krijua`,
+          message: `Krediti ${money(res.account.balance)} EUR · mund të hyjë tani në faqen e lojtarit.`,
+          action: { label: "Hap faqen e lojtarit", href: "/index.html" },
+        });
+      });
+    }
+
+    const payForm = root.querySelector("[data-pay-form]");
+    if (payForm) {
+      const showError = formError(payForm);
+      payForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(payForm);
+        const amount = Number(fd.get("amount") || 0);
+        const player = String(fd.get("player") || "");
+        const type = String(fd.get("type"));
+        const meta = {
+          source: "office",
+          note: String(fd.get("note") || "").slice(0, 200),
+          branch: String(fd.get("branch") || "Tirana"),
+        };
+        const res = type === "Depozitim"
+          ? window.BetonaDemo.deposit(player, amount, meta)
+          : window.BetonaDemo.withdraw(player, amount, meta);
+        if (!res.ok) {
+          showError(res.error);
+          return;
+        }
+        route();
+        BetonaUI.toast({
+          kind: "success",
+          title: `${type} u krye`,
+          message: `${res.player}: ${type === "Depozitim" ? "+" : "−"}${money(res.amount)} EUR · Bilanci ${money(res.balance)} EUR`,
+        });
+      });
+    }
+
+    const OUTCOME = {
+      win: { title: "Shëno si fituese?", label: "Fitim", credit: (t) => t.potential },
+      lose: { title: "Shëno si humbur?", label: "Humbje", credit: () => 0 },
+      void: { title: "Anulo biletën?", label: "Anulo", credit: (t) => t.stake },
+    };
+    root.querySelectorAll("[data-settle]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-settle");
+        const outcome = OUTCOME[btn.getAttribute("data-outcome")];
+        const ticket = window.BetonaDemo.listTickets({}).find((t) => t.id === id);
+        if (!ticket || !outcome) return;
+        const ok = await BetonaUI.confirm({
+          title: outcome.title,
+          message: `Bileta #${ticket.ticket} · ${ticket.player}`,
+          rows: [
+            ["Luajtur", `${money(ticket.stake)} EUR`],
+            ["Kuota", Number(ticket.odds).toFixed(2)],
+            ["Kreditohet te lojtari", `${money(outcome.credit(ticket))} EUR`],
+          ],
+          confirmLabel: outcome.label,
+          cancelLabel: "Kthehu",
+          danger: btn.getAttribute("data-outcome") !== "win",
+        });
+        if (!ok) return;
+        const res = window.BetonaDemo.settleTicket(id, btn.getAttribute("data-outcome"), { by: "office", source: "office" });
+        route();
+        if (!res.ok) {
+          BetonaUI.toast({ kind: "error", title: "Bileta nuk u mbyll", message: res.error });
+          return;
+        }
+        BetonaUI.toast({
+          kind: "success",
+          title: `Bileta #${res.ticket.ticket} → ${res.ticket.status}`,
+          message: `${res.ticket.player}: ${res.credit > 0 ? `+${money(res.credit)} EUR` : "pa kreditim"} · Bilanci ${money(res.balance)} EUR`,
+        });
       });
     });
 
@@ -888,6 +842,13 @@ window.OfficeApp = (() => {
     window.addEventListener("hashchange", route);
     if (!location.hash) location.hash = "#home";
     else route();
+    // Player activity in another tab; never re-render under an operator's cursor or open dialog.
+    window.BetonaDemo.onChange(() => {
+      const active = document.activeElement;
+      const editing = active && active.closest("[data-view]") && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName);
+      if (editing || document.querySelector(".bx-backdrop")) return;
+      route();
+    });
   }
 
   return { boot, routes };

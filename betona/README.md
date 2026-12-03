@@ -4,18 +4,28 @@ Original mobile sportsbook UI with a **shared mock backend** (same-browser `loca
 
 ## Open
 
-- Player: `/` or `/home.html` — register or login (`arlind` / `demo`)
-- Live Office: `/office/` — Open as Manager / Admin (no passwords)
+- Player: `/` — **Regjistrohu** (register) or log in with an account an operator created in Live Office. There are no seed or open logins.
+- Live Office: `/office/` — Open as Manager / Admin (mock roles, no passwords)
 - Stories admin: `/admin/`
-- Casino local always-on demos: `/casino/local-fruit.html`, `/casino/local-wheel.html`
+- Casino local always-on demos: `/casino/local-fruit.html`, `/casino/local-wheel.html` (tile art in `img/casino/`)
+
+## Accounts
+
+Players get an account in one of two ways:
+
+1. **Self-registration** on `/` → Regjistrohu: username (3–32 of `A-Z a-z 0-9 _ . - @`), password (min 6), 18+ confirmation. Grants a 25 EUR welcome bonus and signs in.
+2. **Operator-created** in Live Office → Admin → Lojtarët → **Shto Lojtar**: username, password, optional opening credit and status. The player then logs in on `/` with that username and password. Status **Jo Aktiv** blocks login.
+
+Unknown usernames and wrong passwords are rejected; login never creates accounts. Upgrading from the first demo build removes its `arlind` / `mysafir` / `guest01` seed logins and their sample history.
 
 ## Shared money loop
 
 State key: `betona.demo.v1` (plus mirrors into `betona.session` / `betona.office.v1`).
 
-- Register/login updates shared accounts
 - Player deposit/withdraw and Office payments change the same balance
-- Sports bets debit stake; Office **Fitim / Humbje / Anulo** on Sports → Raport Biletash settles/voids and credits correctly
+- Sports and virtual bets debit the stake; the ticket shows immediately under **Bastet** (top bar counter, empty betslip, and `tickets.html`)
+- Office **Fitim / Humbje / Anulo** on Raport Biletash settles/voids after an in-app confirmation and credits the player
+- All feedback uses the in-app toast/dialog in `js/ui.js` (`BetonaUI`); the app never calls `alert()` / `confirm()`
 
 **Limit:** one browser profile only — phones/devices do not share `localStorage`.
 

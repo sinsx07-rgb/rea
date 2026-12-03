@@ -44,7 +44,7 @@
       casino: [
         { name: "Luelon Play", url: "https://luelonplay.com/developers/", text: "Demo slots: Luelon Play" },
         { name: "Exactplay", url: "https://gameserver.exactplay.com/", text: "Demo catalog: Exactplay" },
-        { name: "Betona Local", url: "/casino/local-fruit.html", text: "Local HTML5 demos" },
+        { name: "Betona Originals", url: "/casino/local-fruit.html", text: "Local HTML5 demos" },
       ],
     },
   };
