@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <base href="/office/" />
+  <title>Betona Office — Hyrje</title>
+  <link rel="stylesheet" href="css/office.css?v=7" />
+</head>
+<body>
+  <main class="login-wrap">
+    <div class="login-card" id="loginCard">
+      <h1>BETONA OFFICE</h1>
+      <p>Mock management console — no real accounts or passwords. Pick a demo role to explore the UI.</p>
+      <button class="btn block" type="button" id="enterManager">Open as Manager</button>
+      <button class="btn block" type="button" id="enterAdmin" style="margin-top:8px">Open as Admin</button>
+      <p class="muted" style="margin-top:12px">Player site: <a href="/home.html">/home.html</a></p>
+      <p class="muted" id="enterError" hidden style="color:#c44;margin-top:10px"></p>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var KEY = "betona.office.v1";
+      var APP = "/office/app.html#home";
+      var ROLES = {
+        manager: { username: "manager", name: "Test Arl", role: "Manager" },
+        admin: { username: "admin", name: "Admin Betona", role: "Admin" }
+      };
+
+      function readState() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeSession(roleKey) {
+        var role = ROLES[roleKey];
+        if (!role) throw new Error("Unknown demo role.");
+        var state = readState() || {};
+        state.session = {
+          username: role.username,
+          name: role.name,
+          role: role.role,
+          at: new Date().toISOString()
+        };
+        if (!Array.isArray(state.users)) state.users = [];
+        if (!state.users.some(function (u) { return u && u.username === role.username; })) {
+          state.users.push({
+            id: "u-" + role.username,
+            username: role.username,
+            name: role.name.split(" ")[0],
+            surname: role.name.split(" ").slice(1).join(" ") || role.role,
+            email: role.username + "@betona.local",
+            role: role.role,
+            active: true
+          });
+        }
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        return state.session;
+      }
+
+      function go(roleKey) {
+        var errEl = document.getElementById("enterError");
+        try {
+          writeSession(roleKey);
+          location.assign(APP);
+        } catch (err) {
+          if (errEl) {
+            errEl.hidden = false;
+            errEl.textContent = String(err && err.message ? err.message : err);
+          }
+        }
+      }
+
+      if (location.pathname === "/office") {
+        history.replaceState(null, "", "/office/");
+      }
+
+      var existing = readState();
+      if (existing && existing.session) {
+        location.assign(APP);
+        return;
+      }
+      document.getElementById("enterManager").onclick = function () { go("manager"); };
+      document.getElementById("enterAdmin").onclick = function () { go("admin"); };
+    })();
+  </script>
+</body>
+</html>

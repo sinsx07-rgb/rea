@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d5c42" />
+  <title>Betona — Ndihmë</title>
+  <link rel="stylesheet" href="css/betona.css?v=8" />
+</head>
+<body>
+  <div data-shell></div>
+  <div class="subhead">
+    <a href="home.html" data-icon="back"></a>
+    <h1>Ndihmë</h1>
+    <button type="button" class="sq" aria-label="Me shume" data-icon="more"></button>
+  </div>
+  <main class="page">
+    <section class="help-block" id="top">
+      <h3>Kryesore / Artikujt Top 5</h3>
+      <p>Si të regjistrohesh, si të depozitosh, si të vendosësh një bast, si të tërheqësh dhe si të kontaktosh suportin.</p>
+    </section>
+    <section class="help-block" id="sports">
+      <h3>Baste Sportive</h3>
+      <p>Shpjegim i tregjeve 1X2, handicap, total, live betting dhe biletave.</p>
+    </section>
+    <section class="help-block" id="virtuals">
+      <h3>Lojra Virtuale</h3>
+      <p>Rregullat e garave virtuale, keno dhe bingo.</p>
+    </section>
+    <section class="help-block" id="poker">
+      <h3>Top Poker</h3>
+      <p>Si hapet tavolina, blind-et dhe turnirët (demo copy).</p>
+    </section>
+    <section class="help-block" id="terms">
+      <h3>Rregullat &amp; Kushtet</h3>
+      <p>Kushtet e përdorimit të demo-s Betona. Ky nuk është operator i licencuar — vetëm UI demo.</p>
+    </section>
+  </main>
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js?v=7"></script>
+  <script src="js/demo-backend.js?v=7"></script>
+  <script src="js/app.js?v=8"></script>
+  <script>
+    Betona.requireAuth();
+    Betona.renderHeader("account");
+      BetonaIcons.mountAll();
+  </script>
+</body>
+</html>

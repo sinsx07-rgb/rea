@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d5c42" />
+  <title>Betona — Llogaria</title>
+  <link rel="stylesheet" href="css/betona.css?v=8" />
+</head>
+<body>
+  <div data-shell></div>
+  <div class="subhead">
+    <a href="home.html" data-icon="back"></a>
+    <h1>Profili</h1>
+    <span></span>
+  </div>
+  <main class="page" style="max-width:480px">
+    <div class="section-wrap">
+      <div class="section-bar">Llogaria ime</div>
+      <div style="padding:14px" id="profileCard"></div>
+    </div>
+    <div style="display:grid;gap:8px;margin-top:12px">
+      <a class="icon-pill" href="deposit.html" style="text-align:center">Depozitë</a>
+      <a class="icon-pill" href="withdraw.html" style="text-align:center">Tërheqje</a>
+      <a class="icon-pill" href="transactions.html" style="text-align:center">Transaksionet</a>
+      <a class="icon-pill" href="support.html" style="text-align:center">Suport</a>
+      <a class="icon-pill" href="tickets.html" style="text-align:center">Biletat</a>
+      <a class="icon-pill" href="help.html" style="text-align:center">Ndihmë</a>
+      <button class="btn-primary" type="button" id="logoutBtn">Dil</button>
+    </div>
+  </main>
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js?v=7"></script>
+  <script src="js/demo-backend.js?v=7"></script>
+  <script src="js/app.js?v=8"></script>
+  <script>
+    Betona.requireAuth();
+    Betona.renderHeader("account");
+    const s = Betona.session() || {};
+    const esc = Betona.escapeHtml;
+    document.getElementById("profileCard").innerHTML =
+      `<strong>${esc(s.user || "-")}</strong><div style="color:var(--muted);margin-top:6px">Bilanci: <b style="color:#a8c4aa">${Number(s.balance ?? 0).toFixed(2)} EUR</b></div>`;
+    document.getElementById("logoutBtn").onclick = () => Betona.logout();
+      BetonaIcons.mountAll();
+  </script>
+</body>
+</html>

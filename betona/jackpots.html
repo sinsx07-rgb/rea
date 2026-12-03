@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d5c42" />
+  <title>Betona — Jackpote</title>
+  <link rel="stylesheet" href="css/betona.css?v=8" />
+</head>
+<body>
+  <div data-shell></div>
+  <div class="subhead">
+    <a href="sports.html" data-icon="back"></a>
+    <h1>Rezultatet e Jackpoteve</h1>
+    <button type="button" class="sq" aria-label="Me shume" data-icon="more"></button>
+  </div>
+  <div class="filters">
+    <button type="button" class="chip">Datat</button>
+    <button type="button" class="chip">Jackpoti</button>
+    <button type="button" class="ok">✓</button>
+  </div>
+  <div class="empty-bar">Nuk ka të dhëna!</div>
+  <div class="page">
+    <div class="jackpots">
+      <div class="jack"><div class="lbl">Live Jackpot</div><div class="amt">€ 942.00</div></div>
+      <div class="jack"><div class="lbl">Prematch Jackpot</div><div class="amt">€ 99.00</div></div>
+    </div>
+  </div>
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js?v=7"></script>
+  <script src="js/demo-backend.js?v=7"></script>
+  <script src="js/app.js?v=8"></script>
+  <script>
+    Betona.requireAuth();
+    Betona.renderHeader("sports");
+      BetonaIcons.mountAll();
+  </script>
+</body>
+</html>

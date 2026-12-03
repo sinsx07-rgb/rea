@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3d5c42" />
+  <title>Betona — Casino</title>
+  <link rel="stylesheet" href="css/betona.css?v=8" />
+</head>
+<body>
+  <div data-shell></div>
+  <div class="product-tabs">
+    <a href="sports.html">Baste Sportive</a>
+    <a class="active" href="casino.html">Casino</a>
+    <a href="virtuals.html">Virtuale</a>
+    <a href="poker.html">Top Poker</a>
+  </div>
+  <div class="subhead">
+    <a href="home.html" data-icon="back" aria-label="Mbrapa"></a>
+    <h1>CASINO</h1>
+    <button type="button" class="sq" aria-label="Kërko" data-icon="search"></button>
+    <button type="button" class="sq" aria-label="Më shumë" data-icon="more"></button>
+  </div>
+  <div class="casino-hero">PROMO · DEMO SLOTS (virtual credits)</div>
+  <div class="jackpots cols-3" style="padding:0 10px">
+    <div class="jack"><div class="lbl">Mega</div><div class="amt">€ 3,771</div></div>
+    <div class="jack"><div class="lbl">Weekly</div><div class="amt">€ 1,162</div></div>
+    <div class="jack"><div class="lbl">Daily</div><div class="amt">€ 113</div></div>
+  </div>
+  <div class="empty-bar" style="font-size:12px">Demo play only — no deposits or real winnings</div>
+  <div class="sport-tabs" data-casino-tabs>
+    <a class="active" href="#">Favorites</a>
+    <a href="#">Featured</a>
+    <a href="#">All Slots</a>
+  </div>
+  <div class="game-grid" data-game-grid></div>
+  <div class="provider-bar" data-provider-bar>Provider — Demo feeds ▾</div>
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js?v=7"></script>
+  <script src="js/demo-backend.js?v=7"></script>
+  <script src="js/api/config.js"></script>
+  <script src="js/api/sports.js"></script>
+  <script src="js/api/casino.js?v=8"></script>
+  <script src="js/api/virtuals.js"></script>
+  <script src="js/games/local-games.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
+  <script>
+    Betona.requireAuth();
+    Betona.renderHeader("casino");
+    Betona.renderCasino();
+    BetonaIcons.mountAll();
+  </script>
+</body>
+</html>
